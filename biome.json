@@ -8,9 +8,11 @@
   "files": {
     "includes": [
       "apps/*/src/**",
+      "apps/*/scripts/**",
       "apps/storybook/.storybook/**",
       "apps/storybook/e2e/**",
-      "packages/*/src/**"
+      "packages/*/src/**",
+      "packages/lib/*.ts"
     ]
   },
   "css": {

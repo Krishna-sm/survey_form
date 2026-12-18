@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@survey-form/lib": "workspace:*",
     "@survey-form/types": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^1.0.0",

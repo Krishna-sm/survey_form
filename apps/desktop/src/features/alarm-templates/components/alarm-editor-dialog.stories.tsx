@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DEFAULT_ALARM_TEMPLATES } from "../types/alarm-template";
+import { buildSeedAlarmTemplates } from "../../../../scripts/seed-data";
 import { AlarmEditorDialog } from "./alarm-editor-dialog";
 
 const meta: Meta<typeof AlarmEditorDialog> = {
@@ -14,10 +14,21 @@ export const EditMeetingTemplate: Story = {
   render: () => (
     <AlarmEditorDialog
       open
-      initialTemplate={DEFAULT_ALARM_TEMPLATES[0] ?? null}
+      initialTemplate={buildSeedAlarmTemplates()[0] ?? null}
       onClose={() => {}}
       onSave={() => {}}
       onDelete={() => {}}
+    />
+  ),
+};
+
+export const EmptyNewTemplate: Story = {
+  render: () => (
+    <AlarmEditorDialog
+      open
+      initialTemplate={null}
+      onClose={() => {}}
+      onSave={() => {}}
     />
   ),
 };

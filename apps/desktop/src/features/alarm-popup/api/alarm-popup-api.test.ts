@@ -7,6 +7,10 @@ describe("alarm-popup-api", () => {
     window.localStorage.clear();
   });
 
+  it("returns null when no templates exist", () => {
+    expect(loadAlarmPopupPayload("missing")).toBeNull();
+  });
+
   it("loads popup payload for a stored template id", () => {
     saveAlarmTemplates([
       {
@@ -22,9 +26,9 @@ describe("alarm-popup-api", () => {
     ]);
 
     const payload = loadAlarmPopupPayload("tpl-custom");
-    expect(payload.timeLabel).toBe("10:45 AM");
-    expect(payload.snoozeMinutes).toBe(10);
-    expect(payload.todos).toHaveLength(2);
+    expect(payload?.timeLabel).toBe("10:45 AM");
+    expect(payload?.snoozeMinutes).toBe(10);
+    expect(payload?.todos).toHaveLength(2);
   });
 
   it("resolves safely outside Tauri when dismissing", async () => {

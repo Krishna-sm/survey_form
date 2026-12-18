@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { formatAlarmTime } from "../types/alarm-template";
 import {
   getAlarmTemplateById,
   loadAlarmTemplates,
@@ -9,12 +8,6 @@ import {
 describe("alarm-templates-api", () => {
   beforeEach(() => {
     window.localStorage.clear();
-  });
-
-  it("formats 24h alarm times cleanly", () => {
-    expect(formatAlarmTime("10:45")).toBe("10:45 AM");
-    expect(formatAlarmTime("00:05")).toBe("12:05 AM");
-    expect(formatAlarmTime("14:30")).toBe("02:30 PM");
   });
 
   it("returns empty array when storage is empty and persists updates", () => {

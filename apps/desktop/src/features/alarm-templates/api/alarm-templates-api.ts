@@ -1,8 +1,6 @@
+import { DATE_PATTERNS, formatDateInput } from "@survey-form/lib/date";
 import { invoke } from "@tauri-apps/api/core";
-import {
-  type AlarmTemplateItem,
-  formatAlarmTime,
-} from "../types/alarm-template";
+import type { AlarmTemplateItem } from "../types/alarm-template";
 
 const STORAGE_KEY = "daily-survey.alarm-templates.v1";
 
@@ -41,6 +39,6 @@ export async function openAlarmPopupWindow(
   if (!isTauriRuntime()) return;
   await invoke("open_alarm_popup", {
     templateId: template.id,
-    timeLabel: formatAlarmTime(template.alarmTime),
+    timeLabel: formatDateInput(template.alarmTime, DATE_PATTERNS.TIME_12H),
   });
 }

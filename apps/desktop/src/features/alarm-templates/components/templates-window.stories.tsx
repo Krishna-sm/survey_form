@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DEFAULT_ALARM_TEMPLATES } from "../types/alarm-template";
+import { buildSeedAlarmTemplates } from "../../../../scripts/seed-data";
 import { TemplatesWindow } from "./templates-window";
 
 const meta: Meta<typeof TemplatesWindow> = {
@@ -14,7 +14,9 @@ export default meta;
 type Story = StoryObj<typeof TemplatesWindow>;
 
 export const Default: Story = {
-  render: () => <TemplatesWindow initialTemplates={DEFAULT_ALARM_TEMPLATES} />,
+  render: () => (
+    <TemplatesWindow initialTemplates={buildSeedAlarmTemplates()} />
+  ),
 };
 
 export const Empty: Story = {

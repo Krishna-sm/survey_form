@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import {
+  DATE_PATTERNS,
+  formatDate,
+  formatDateInput,
+  formatTimeParts,
+  getCurrentTime,
+  parseDate,
+  parseTimeParts,
+} from "./date";
+
+describe("packages/lib/date", () => {
+  it("parses and formats arbitrary date-fns patterns", () => {
+    const parsed = parseDate("2026-12-18", DATE_PATTERNS.DATE_ISO);
+    expect(parsed).not.toBeNull();
+    if (!parsed) return;
+
+    expect(formatDate(parsed, DATE_PATTERNS.DISPLAY_DATE)).toBe("Dec 18, 2026");
+    expect(formatDate(parsed, "dd/MM/yyyy")).toBe("18/12/2026");
+    expect(parseDate("", DATE_PATTERNS.DATE_ISO)).toBeNull();
+    expect(parseDate("invalid-date", DATE_PATTERNS.DATE_ISO)).toBeNull();
+  });
+
+  it("converts between time patterns cleanly", () => {
+    expect(
+      formatDateInput("10:45", DATE_PATTERNS.TIME_12H, DATE_PATTERNS.TIME_24H),
+    ).toBe("10:45 AM");
+    expect(
+      formatDateInput("00:05", DATE_PATTERNS.TIME_12H, DATE_PATTERNS.TIME_24H),
+    ).toBe("12:05 AM");
+    expect(
+      formatDateInput("14:30", DATE_PATTERNS.TIME_12H, DATE_PATTERNS.TIME_24H),
+    ).toBe("02:30 PM");
+    expect(
+      formatDateInput(
+        "02:30 PM",
+        DATE_PATTERNS.TIME_24H,
+        DATE_PATTERNS.TIME_12H,
+      ),
+    ).toBe("14:30");
+  });
+
+  it("parses and formats 12-hour time parts and returns null on empty input", () => {
+    expect(parseTimeParts("")).toBeNull();
+    expect(parseTimeParts("10:45")).toEqual({
+      hour12: 10,
+      minute: 45,
+      period: "AM",
+    });
+    expect(parseTimeParts("00:05")).toEqual({
+      hour12: 12,
+      minute: 5,
+      period: "AM",
+    });
+    expect(parseTimeParts("12:00")).toEqual({
+      hour12: 12,
+      minute: 0,
+      period: "PM",
+    });
+    expect(parseTimeParts("15:20")).toEqual({
+      hour12: 3,
+      minute: 20,
+      period: "PM",
+    });
+
+    expect(formatTimeParts(12, 0, "AM")).toBe("00:00");
+    expect(formatTimeParts(12, 0, "PM")).toBe("12:00");
+    expect(formatTimeParts(3, 5, "PM")).toBe("15:05");
+    expect(formatTimeParts(3, 5, "PM", DATE_PATTERNS.TIME_12H)).toBe(
+      "03:05 PM",
+    );
+    expect(getCurrentTime(DATE_PATTERNS.TIME_24H)).toMatch(/^\d{2}:\d{2}$/);
+    expect(getCurrentTime(DATE_PATTERNS.TIME_12H)).toMatch(
+      /^\d{2}:\d{2} (AM|PM)$/,
+    );
+  });
+});

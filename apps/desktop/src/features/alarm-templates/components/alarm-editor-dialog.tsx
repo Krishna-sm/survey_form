@@ -1,5 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Button, Icon, Radio, Typography } from "@survey-form/ui";
+import { getCurrentTime } from "@survey-form/lib/date";
+import { Button, Icon, Radio, TimePicker, Typography } from "@survey-form/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { createId } from "../../../utils/id";
 import type {
@@ -25,16 +26,16 @@ export function AlarmEditorDialog({
   onSave,
   onDelete,
 }: AlarmEditorDialogProps) {
-  const [alarmTime, setAlarmTime] = useState("10:45");
-  const [snoozeMinutes, setSnoozeMinutes] = useState<number>(10);
+  const [alarmTime, setAlarmTime] = useState(() => getCurrentTime());
+  const [snoozeMinutes, setSnoozeMinutes] = useState<number | null>(null);
   const [todos, setTodos] = useState<AlarmTodo[]>([]);
   const [newTodoLabel, setNewTodoLabel] = useState("");
 
   useEffect(() => {
     if (!open) return;
-    setAlarmTime(initialTemplate?.alarmTime ?? "10:45");
-    setSnoozeMinutes(initialTemplate?.snoozeMinutes ?? 10);
-    setTodos(initialTemplate?.todos ?? [{ id: "todo-1", label: "Pitch" }]);
+    setAlarmTime(initialTemplate?.alarmTime ?? getCurrentTime());
+    setSnoozeMinutes(initialTemplate?.snoozeMinutes ?? null);
+    setTodos(initialTemplate?.todos ?? []);
     setNewTodoLabel("");
   }, [initialTemplate, open]);
 
@@ -49,9 +50,12 @@ export function AlarmEditorDialog({
     setTodos((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const canSave =
+    Boolean(alarmTime) && snoozeMinutes !== null && todos.length > 0;
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (todos.length === 0) return;
+    if (!canSave || snoozeMinutes === null) return;
     onSave({
       id: initialTemplate?.id,
       alarmTime,
@@ -88,20 +92,13 @@ export function AlarmEditorDialog({
             </div>
 
             <div className="space-y-1.5">
-              <label
-                htmlFor="alarm-time-input"
-                className="block text-xs font-medium text-on-surface-variant"
-              >
+              <Typography variant="label-md" tone="muted">
                 Alarm Time
-              </label>
-              <input
-                id="alarm-time-input"
-                type="time"
-                required
-                value={alarmTime}
-                onChange={(e) => setAlarmTime(e.target.value)}
-                className="w-full rounded-2xl border border-outline-variant bg-surface-container px-4 py-2.5 text-lg font-medium tabular-nums text-on-surface focus:border-primary focus:outline-none"
-              />
+              </Typography>
+              <TimePicker.Root value={alarmTime} onValueChange={setAlarmTime}>
+                <TimePicker.Trigger />
+                <TimePicker.Popover />
+              </TimePicker.Root>
             </div>
 
             <div className="space-y-2">
@@ -109,7 +106,7 @@ export function AlarmEditorDialog({
                 Snooze Duration
               </Typography>
               <Radio.Group
-                value={String(snoozeMinutes)}
+                value={snoozeMinutes === null ? "" : String(snoozeMinutes)}
                 onValueChange={(val) => setSnoozeMinutes(Number(val))}
                 className="flex-row flex-wrap gap-4"
                 aria-label="Snooze Duration"
@@ -202,7 +199,7 @@ export function AlarmEditorDialog({
                   type="submit"
                   variant="filled"
                   size="sm"
-                  disabled={todos.length === 0}
+                  disabled={!canSave}
                 >
                   <Button.Label>Save</Button.Label>
                 </Button.Root>

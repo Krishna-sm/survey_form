@@ -1,6 +1,6 @@
+import { DATE_PATTERNS, formatDateInput } from "@survey-form/lib/date";
 import { invoke } from "@tauri-apps/api/core";
 import { getAlarmTemplateById } from "../../alarm-templates/api/alarm-templates-api";
-import { formatAlarmTime } from "../../alarm-templates/types/alarm-template";
 import type {
   AlarmDismissAction,
   AlarmPopupPayload,
@@ -12,18 +12,15 @@ function isTauriRuntime(): boolean {
 
 export function loadAlarmPopupPayload(
   templateId: string | null,
-): AlarmPopupPayload {
+): AlarmPopupPayload | null {
   const template = getAlarmTemplateById(templateId);
+  if (!template) return null;
+
   return {
-    templateId: template?.id ?? "tpl-default",
-    timeLabel: formatAlarmTime(template?.alarmTime ?? "10:45"),
-    snoozeMinutes: template?.snoozeMinutes ?? 10,
-    todos: template?.todos ?? [
-      { id: "todo-1", label: "Pitch" },
-      { id: "todo-2", label: "Pen" },
-      { id: "todo-3", label: "Laptop" },
-      { id: "todo-4", label: "Notepad" },
-    ],
+    templateId: template.id,
+    timeLabel: formatDateInput(template.alarmTime, DATE_PATTERNS.TIME_12H),
+    snoozeMinutes: template.snoozeMinutes,
+    todos: template.todos,
   };
 }
 
