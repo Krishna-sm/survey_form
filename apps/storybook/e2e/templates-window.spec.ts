@@ -17,6 +17,13 @@ test.describe("Templates Window (Storybook Web)", () => {
     await page.getByRole("button", { name: "Add New" }).click();
     await expect(page.getByText("New Alarm Template")).toBeVisible();
     await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
+
+    await page.getByRole("radio", { name: "10 min" }).click();
+    await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect(page.getByText("New Alarm Template")).toBeHidden();
+    await expect(page.getByRole("switch")).toHaveCount(1);
   });
 
   test("shows Add New + {{time}} alarm rows without text input clutter and allows adding alarm", async ({

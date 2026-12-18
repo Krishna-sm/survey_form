@@ -50,8 +50,7 @@ export function AlarmEditorDialog({
     setTodos((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const canSave =
-    Boolean(alarmTime) && snoozeMinutes !== null && todos.length > 0;
+  const canSave = Boolean(alarmTime) && snoozeMinutes !== null;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -137,7 +136,7 @@ export function AlarmEditorDialog({
                       addTodo();
                     }
                   }}
-                  placeholder="Add todo (e.g. Pen)"
+                  placeholder="Add todo"
                   aria-label="Todo item"
                   className="min-w-0 flex-1 rounded-2xl border border-outline-variant bg-surface-container px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
                 />
