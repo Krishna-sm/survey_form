@@ -1,4 +1,11 @@
-import { Icon, type IconName, Typography, cn } from "@survey-form/ui";
+import {
+  Button,
+  type IconName,
+  Tooltip,
+  Typography,
+  cn,
+} from "@survey-form/ui";
+import { useState } from "react";
 
 export type AppSection = "alarms" | "history";
 
@@ -16,58 +23,134 @@ const NAV_ITEMS: readonly NavItem[] = [
 export interface AppSidebarProps {
   activeSection: AppSection;
   onSelectSection: (section: AppSection) => void;
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-/** Material 3 Indigo navigation sidebar switching between Alarms and History. */
+/** Material 3 Indigo navigation sidebar: hover brand icon to collapse/expand, with icon tooltips when collapsed. */
 export function AppSidebar({
   activeSection,
   onSelectSection,
+  collapsed: controlledCollapsed,
+  onCollapsedChange,
 }: AppSidebarProps) {
-  return (
-    <aside
-      aria-label="Primary navigation"
-      className="flex w-48 shrink-0 flex-col bg-surface-low px-3 py-6"
-    >
-      <div className="mb-6 flex items-center gap-2.5 px-3">
-        <div className="flex size-8 items-center justify-center rounded-xl bg-primary text-on-primary shadow-level-1">
-          <Icon name="alarm" size="sm" />
-        </div>
-        <Typography as="span" variant="title-md" className="font-semibold">
-          Daily Survey
-        </Typography>
-      </div>
+  const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(false);
+  const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
 
-      <nav className="flex flex-col gap-1.5" aria-label="App sections">
-        {NAV_ITEMS.map((item) => {
-          const active = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={active ? "page" : undefined}
-              onClick={() => onSelectSection(item.id)}
-              className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-full px-3.5 py-2.5 text-left text-sm font-medium transition-colors duration-150 ease-emphasized",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                active
-                  ? "bg-secondary-container text-on-secondary-container"
-                  : "text-on-surface-variant hover:bg-surface-high hover:text-on-surface",
-              )}
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    if (controlledCollapsed === undefined) {
+      setUncontrolledCollapsed(next);
+    }
+    onCollapsedChange?.(next);
+  };
+
+  return (
+    <Tooltip.Provider delay={150}>
+      <aside
+        aria-label="Primary navigation"
+        data-collapsed={collapsed ? "true" : "false"}
+        className={cn(
+          "flex shrink-0 flex-col bg-surface-low py-6 transition-[width,padding] duration-200 ease-emphasized",
+          collapsed ? "w-16 items-center px-2" : "w-48 px-3",
+        )}
+      >
+        <div
+          className={cn(
+            "mb-6 flex items-center gap-2.5",
+            collapsed ? "justify-center px-0" : "px-3",
+          )}
+        >
+          <Tooltip.Root>
+            <Tooltip.Trigger
+              render={
+                <Button.Root
+                  type="button"
+                  variant="filled"
+                  size="sm"
+                  onClick={toggleCollapsed}
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  aria-expanded={!collapsed}
+                  className="group/brand relative size-8 shrink-0 rounded-xl px-0 py-0 shadow-level-1"
+                >
+                  <Button.Icon
+                    name="alarm"
+                    size="sm"
+                    className="transition-all duration-150 ease-emphasized group-hover/brand:scale-75 group-hover/brand:opacity-0 group-focus-visible/brand:scale-75 group-focus-visible/brand:opacity-0"
+                  />
+                  <Button.Icon
+                    name={collapsed ? "panel-left-open" : "panel-left-close"}
+                    size="sm"
+                    className="absolute scale-75 opacity-0 transition-all duration-150 ease-emphasized group-hover/brand:scale-100 group-hover/brand:opacity-100 group-focus-visible/brand:scale-100 group-focus-visible/brand:opacity-100"
+                  />
+                </Button.Root>
+              }
+            />
+            <Tooltip.Content side="right">
+              {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            </Tooltip.Content>
+          </Tooltip.Root>
+
+          {!collapsed ? (
+            <Typography
+              as="span"
+              variant="title-md"
+              className="truncate font-semibold"
             >
-              <Icon
-                name={item.icon}
-                size="sm"
-                className={
-                  active
-                    ? "text-on-secondary-container"
-                    : "text-on-surface-variant"
-                }
-              />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </aside>
+              Daily Survey
+            </Typography>
+          ) : null}
+        </div>
+
+        <nav
+          className={cn(
+            "flex flex-col gap-1.5",
+            collapsed ? "items-center" : "w-full",
+          )}
+          aria-label="App sections"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = activeSection === item.id;
+            const navButton = (
+              <Button.Root
+                key={item.id}
+                type="button"
+                variant={active ? "tonal" : "text"}
+                size="md"
+                aria-label={collapsed ? item.label : undefined}
+                aria-current={active ? "page" : undefined}
+                onClick={() => onSelectSection(item.id)}
+                className={cn(
+                  collapsed
+                    ? "size-10 justify-center px-0 py-0"
+                    : "w-full justify-start gap-3 px-3.5",
+                  !active && "text-on-surface-variant hover:text-on-surface",
+                )}
+              >
+                <Button.Icon
+                  name={item.icon}
+                  size="sm"
+                  className={
+                    active
+                      ? "text-on-secondary-container"
+                      : "text-on-surface-variant"
+                  }
+                />
+                {!collapsed ? <Button.Label>{item.label}</Button.Label> : null}
+              </Button.Root>
+            );
+
+            if (!collapsed) return navButton;
+
+            return (
+              <Tooltip.Root key={item.id}>
+                <Tooltip.Trigger render={navButton} />
+                <Tooltip.Content side="right">{item.label}</Tooltip.Content>
+              </Tooltip.Root>
+            );
+          })}
+        </nav>
+      </aside>
+    </Tooltip.Provider>
   );
 }

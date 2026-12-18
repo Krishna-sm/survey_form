@@ -36,6 +36,7 @@ function TooltipContent({
         className="z-50"
       >
         <BaseTooltip.Popup
+          role="tooltip"
           className={cn(
             "rounded-lg bg-inverse-surface px-3 py-1.5 text-xs font-medium text-inverse-on-surface shadow-level-2",
             "origin-[var(--transform-origin)] transition-all duration-150 ease-emphasized",
