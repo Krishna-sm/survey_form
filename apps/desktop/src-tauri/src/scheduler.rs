@@ -31,6 +31,7 @@ pub struct DueTrigger {
 pub struct TickEvaluation {
     pub upcoming: Vec<UpcomingAlert>,
     pub due: Option<DueTrigger>,
+    pub notifications_enabled: bool,
 }
 
 fn weekday_key(weekday: Weekday) -> &'static str {
@@ -77,7 +78,10 @@ pub fn evaluate_tick(
     now_utc: DateTime<Utc>,
     notified_upcoming: &mut HashSet<(String, String)>,
 ) -> Result<TickEvaluation, String> {
-    let mut result = TickEvaluation::default();
+    let mut result = TickEvaluation {
+        notifications_enabled: repository::get_app_settings(conn)?.notifications_enabled,
+        ..TickEvaluation::default()
+    };
     let templates = repository::list_alarm_templates(conn)?;
     let next_minute_local = now_local + ChronoDuration::minutes(1);
     let next_hhmm = next_minute_local.format("%H:%M").to_string();
@@ -186,23 +190,27 @@ pub fn start_scheduler(app: AppHandle) {
             };
 
             if let Ok(tick) = evaluation {
-                for alert in tick.upcoming {
-                    send_notification(
-                        &app,
-                        "Upcoming Alarm",
-                        &format!("Alarm scheduled at {} is coming up.", alert.time_label),
-                    );
+                if tick.notifications_enabled {
+                    for alert in tick.upcoming {
+                        send_notification(
+                            &app,
+                            "Upcoming Alarm",
+                            &format!("Alarm scheduled at {} is coming up.", alert.time_label),
+                        );
+                    }
                 }
 
                 if let Some(trigger) = tick.due {
                     if app.get_webview_window("alarm-popup").is_none() {
                         let time_label = format_time_12h(&trigger.template.alarm_time);
-                        let notification_body = if trigger.is_snooze {
-                            format!("Snoozed alarm ({time_label}) is ready.")
-                        } else {
-                            format!("Alarm for {time_label} is active.")
-                        };
-                        send_notification(&app, "Daily Survey", &notification_body);
+                        if tick.notifications_enabled {
+                            let notification_body = if trigger.is_snooze {
+                                format!("Snoozed alarm ({time_label}) is ready.")
+                            } else {
+                                format!("Alarm for {time_label} is active.")
+                            };
+                            send_notification(&app, "Daily Survey", &notification_body);
+                        }
 
                         let _ = crate::show_alert_window(
                             &app,
@@ -352,5 +360,19 @@ mod tests {
         let trigger = at_due.due.expect("snooze should fire");
         assert!(trigger.is_snooze);
         assert_eq!(trigger.template.id, template.id);
+        assert!(at_due.notifications_enabled);
+
+        repository::update_app_settings(
+            &mut conn,
+            crate::db::models::UpdateAppSettingsInput {
+                theme: "system".to_string(),
+                notifications_enabled: false,
+                default_snooze_minutes: None,
+                default_notes: vec![],
+            },
+        )
+        .expect("disable notifications");
+        let muted = evaluate_tick(&mut conn, dt_1045, snooze_until, &mut notified).unwrap();
+        assert!(!muted.notifications_enabled);
     }
 }

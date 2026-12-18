@@ -119,15 +119,18 @@ fn dismiss_alarm_popup(
                         snooze_minutes: template.snooze_minutes,
                     },
                 )?;
-                let next_local =
-                    Local::now() + ChronoDuration::minutes(i64::from(created.snooze_minutes));
-                let next_label =
-                    scheduler::format_time_12h(&next_local.format("%H:%M").to_string());
-                scheduler::send_notification(
-                    &app,
-                    &format!("Snoozed for {} min", created.snooze_minutes),
-                    &format!("Next alert at {next_label}."),
-                );
+                let settings = repository::get_app_settings(&mut conn)?;
+                if settings.notifications_enabled {
+                    let next_local =
+                        Local::now() + ChronoDuration::minutes(i64::from(created.snooze_minutes));
+                    let next_label =
+                        scheduler::format_time_12h(&next_local.format("%H:%M").to_string());
+                    scheduler::send_notification(
+                        &app,
+                        &format!("Snoozed for {} min", created.snooze_minutes),
+                        &format!("Next alert at {next_label}."),
+                    );
+                }
             }
             _ => {}
         }
@@ -211,7 +214,9 @@ pub fn run() {
             commands::list_history_entries,
             commands::create_snooze,
             commands::list_snoozes,
-            commands::resolve_snooze
+            commands::resolve_snooze,
+            commands::get_app_settings,
+            commands::update_app_settings
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

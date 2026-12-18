@@ -33,7 +33,23 @@ diesel::table! {
     }
 }
 
+diesel::table! {
+    app_settings (id) {
+        id -> Text,
+        theme -> Text,
+        notifications_enabled -> Bool,
+        default_snooze_minutes -> Nullable<Integer>,
+        default_notes_json -> Text,
+        updated_at -> Text,
+    }
+}
+
 diesel::joinable!(schedule_response -> alarm_templates (template_id));
 diesel::joinable!(snooze -> alarm_templates (template_id));
 
-diesel::allow_tables_to_appear_in_same_query!(alarm_templates, schedule_response, snooze,);
+diesel::allow_tables_to_appear_in_same_query!(
+    alarm_templates,
+    app_settings,
+    schedule_response,
+    snooze,
+);

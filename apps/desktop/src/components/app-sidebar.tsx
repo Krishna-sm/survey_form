@@ -7,17 +7,19 @@ import {
 } from "@survey-form/ui";
 import { useState } from "react";
 
-export type AppSection = "alarms" | "history";
+export type AppSection = "alarms" | "history" | "settings";
 
 interface NavItem {
   id: AppSection;
   label: string;
   icon: IconName;
+  bottom?: boolean;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
   { id: "alarms", label: "Alarms", icon: "alarm" },
   { id: "history", label: "History", icon: "history" },
+  { id: "settings", label: "Settings", icon: "settings", bottom: true },
 ];
 
 export interface AppSidebarProps {
@@ -104,7 +106,7 @@ export function AppSidebar({
 
         <nav
           className={cn(
-            "flex flex-col gap-1.5",
+            "flex flex-1 flex-col gap-1.5",
             collapsed ? "items-center" : "w-full",
           )}
           aria-label="App sections"
@@ -140,13 +142,27 @@ export function AppSidebar({
               </Button.Root>
             );
 
-            if (!collapsed) return navButton;
-
-            return (
+            const content = !collapsed ? (
+              navButton
+            ) : (
               <Tooltip.Root key={item.id}>
                 <Tooltip.Trigger render={navButton} />
                 <Tooltip.Content side="right">{item.label}</Tooltip.Content>
               </Tooltip.Root>
+            );
+
+            if (!item.bottom) return content;
+
+            return (
+              <div
+                key={item.id}
+                className={cn(
+                  "mt-auto",
+                  collapsed ? "flex justify-center" : "w-full",
+                )}
+              >
+                {content}
+              </div>
             );
           })}
         </nav>

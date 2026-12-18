@@ -11,19 +11,24 @@ import {
   Tooltip,
   Typography,
 } from "@survey-form/ui";
+import type { SnoozeOption } from "../../alarm-settings/types/alarm-settings";
 import { useAlarmTemplates } from "../hooks/use-alarm-templates";
-import type { AlarmTemplateItem } from "../types/alarm-template";
+import type { AlarmTemplateItem, AlarmTodo } from "../types/alarm-template";
 import { AlarmEditorDialog } from "./alarm-editor-dialog";
 import { EmptyAlarmsState } from "./empty-alarms-state";
 
 export interface TemplatesWindowProps {
   initialTemplates?: AlarmTemplateItem[];
+  defaultSnoozeMinutes?: SnoozeOption | null;
+  defaultNotes?: AlarmTodo[];
   onPreviewPopup?: (template: AlarmTemplateItem) => void;
 }
 
 /** Default minimal main view: "Add New" and scheduled {{time}} + Switch rows. */
 export function TemplatesWindow({
   initialTemplates,
+  defaultSnoozeMinutes,
+  defaultNotes,
   onPreviewPopup,
 }: TemplatesWindowProps) {
   const {
@@ -142,6 +147,8 @@ export function TemplatesWindow({
         <AlarmEditorDialog
           open={isEditorOpen}
           initialTemplate={editingTemplate}
+          defaultSnoozeMinutes={defaultSnoozeMinutes}
+          defaultNotes={defaultNotes}
           onClose={closeEditor}
           onSave={saveTemplate}
           onDelete={deleteTemplate}

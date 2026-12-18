@@ -1,9 +1,10 @@
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 
 use crate::db::DbState;
 use crate::db::models::{
-    AlarmTemplateDto, CreateAlarmTemplateInput, CreateScheduleResponseInput, CreateSnoozeInput,
-    HistoryEntryDto, ScheduleResponseDto, SnoozeDto, UpdateAlarmTemplateInput,
+    AlarmTemplateDto, AppSettingsDto, CreateAlarmTemplateInput, CreateScheduleResponseInput,
+    CreateSnoozeInput, HistoryEntryDto, ScheduleResponseDto, SnoozeDto, UpdateAlarmTemplateInput,
+    UpdateAppSettingsInput,
 };
 use crate::db::repository;
 
@@ -119,4 +120,20 @@ pub fn list_snoozes(
 #[tauri::command]
 pub fn resolve_snooze(state: State<'_, DbState>, id: String) -> Result<SnoozeDto, String> {
     with_conn(&state, |conn| repository::resolve_snooze(conn, &id))
+}
+
+#[tauri::command]
+pub fn get_app_settings(state: State<'_, DbState>) -> Result<AppSettingsDto, String> {
+    with_conn(&state, repository::get_app_settings)
+}
+
+#[tauri::command]
+pub fn update_app_settings(
+    app: AppHandle,
+    state: State<'_, DbState>,
+    input: UpdateAppSettingsInput,
+) -> Result<AppSettingsDto, String> {
+    let saved = with_conn(&state, |conn| repository::update_app_settings(conn, input))?;
+    let _ = app.emit("app-settings-changed", &saved);
+    Ok(saved)
 }
