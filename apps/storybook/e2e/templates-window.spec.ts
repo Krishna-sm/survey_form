@@ -15,14 +15,14 @@ test.describe("Templates Window (Storybook Web)", () => {
     await expect(page.getByRole("button", { name: "Add New" })).toHaveCount(1);
 
     await page.getByRole("button", { name: "Add New" }).click();
-    await expect(page.getByText("New Alarm Template")).toBeVisible();
+    await expect(page.getByText("Add Alarm")).toBeVisible();
     await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
 
     await page.getByRole("radio", { name: "10 min" }).click();
     await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
     await page.getByRole("button", { name: "Save" }).click();
 
-    await expect(page.getByText("New Alarm Template")).toBeHidden();
+    await expect(page.getByText("Add Alarm")).toBeHidden();
     await expect(page.getByRole("switch")).toHaveCount(1);
   });
 
@@ -35,6 +35,7 @@ test.describe("Templates Window (Storybook Web)", () => {
 
     await expect(page.getByRole("button", { name: "Add New" })).toBeVisible();
     await expect(page.getByText("10:45 AM")).toBeVisible();
+    await expect(page.getByText("Weekdays")).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
 
     const toggle = page.getByRole("switch", { name: "Toggle 10:45 AM alarm" });
@@ -43,7 +44,7 @@ test.describe("Templates Window (Storybook Web)", () => {
     await expect(toggle).not.toBeChecked();
 
     await page.getByRole("button", { name: "Add New" }).click();
-    await expect(page.getByText("New Alarm Template")).toBeVisible();
+    await expect(page.getByText("Add Alarm")).toBeVisible();
 
     await page.getByRole("button", { name: "Alarm Time" }).click();
     await page.getByRole("button", { name: "Hour 11" }).click();
@@ -51,13 +52,24 @@ test.describe("Templates Window (Storybook Web)", () => {
     await page.getByRole("button", { name: "AM" }).click();
     await page.getByRole("button", { name: "OK" }).click();
 
+    await expect(page.getByRole("button", { name: "Monday" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByRole("button", { name: "Sunday" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await page.getByRole("button", { name: "Sunday" }).click();
+
     await page.getByRole("radio", { name: "10 min" }).click();
 
-    await page.getByLabel("Todo item").fill("Charger");
+    await page.getByLabel("Checklist item").fill("Charger");
     await page.getByRole("button", { name: "Add" }).click();
     await page.getByRole("button", { name: "Save" }).click();
 
-    await expect(page.getByText("New Alarm Template")).toBeHidden();
+    await expect(page.getByText("Add Alarm")).toBeHidden();
     await expect(page.getByText("11:00 AM")).toBeVisible();
+    await expect(page.getByText("Every day")).toBeVisible();
   });
 });

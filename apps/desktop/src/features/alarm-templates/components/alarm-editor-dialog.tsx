@@ -1,13 +1,15 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { getCurrentTime } from "@survey-form/lib/date";
+import { type Weekday, getCurrentTime } from "@survey-form/lib/date";
 import { Button, Icon, Radio, TimePicker, Typography } from "@survey-form/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { createId } from "../../../utils/id";
-import type {
-  AlarmTemplateDraft,
-  AlarmTemplateItem,
-  AlarmTodo,
+import {
+  type AlarmTemplateDraft,
+  type AlarmTemplateItem,
+  type AlarmTodo,
+  DEFAULT_REPEAT_DAYS,
 } from "../types/alarm-template";
+import { ScheduleField } from "./schedule-field";
 
 export interface AlarmEditorDialogProps {
   open: boolean;
@@ -28,6 +30,9 @@ export function AlarmEditorDialog({
 }: AlarmEditorDialogProps) {
   const [alarmTime, setAlarmTime] = useState(() => getCurrentTime());
   const [snoozeMinutes, setSnoozeMinutes] = useState<number | null>(null);
+  const [weekdays, setWeekdays] = useState<Weekday[]>(() => [
+    ...DEFAULT_REPEAT_DAYS,
+  ]);
   const [todos, setTodos] = useState<AlarmTodo[]>([]);
   const [newTodoLabel, setNewTodoLabel] = useState("");
 
@@ -35,6 +40,7 @@ export function AlarmEditorDialog({
     if (!open) return;
     setAlarmTime(initialTemplate?.alarmTime ?? getCurrentTime());
     setSnoozeMinutes(initialTemplate?.snoozeMinutes ?? null);
+    setWeekdays(initialTemplate?.weekdays ?? [...DEFAULT_REPEAT_DAYS]);
     setTodos(initialTemplate?.todos ?? []);
     setNewTodoLabel("");
   }, [initialTemplate, open]);
@@ -59,6 +65,7 @@ export function AlarmEditorDialog({
       id: initialTemplate?.id,
       alarmTime,
       snoozeMinutes,
+      weekdays,
       todos,
     });
   };
@@ -77,7 +84,7 @@ export function AlarmEditorDialog({
           >
             <div className="flex items-center justify-between">
               <Dialog.Title className="text-lg font-medium">
-                {initialTemplate ? "Edit Alarm Template" : "New Alarm Template"}
+                {initialTemplate ? "Edit Alarm" : "Add Alarm"}
               </Dialog.Title>
               <Button.Root
                 type="button"
@@ -90,85 +97,92 @@ export function AlarmEditorDialog({
               </Button.Root>
             </div>
 
-            <div className="space-y-1.5">
-              <Typography variant="label-md" tone="muted">
-                Alarm Time
-              </Typography>
-              <TimePicker.Root value={alarmTime} onValueChange={setAlarmTime}>
-                <TimePicker.Trigger />
-                <TimePicker.Popover />
-              </TimePicker.Root>
-            </div>
-
-            <div className="space-y-2">
-              <Typography variant="label-md" tone="muted">
-                Snooze Duration
-              </Typography>
-              <Radio.Group
-                value={snoozeMinutes === null ? "" : String(snoozeMinutes)}
-                onValueChange={(val) => setSnoozeMinutes(Number(val))}
-                className="flex-row flex-wrap gap-4"
-                aria-label="Snooze Duration"
-              >
-                {SNOOZE_OPTIONS.map((mins) => (
-                  <Radio.Field key={mins}>
-                    <Radio.Item value={String(mins)}>
-                      <Radio.Indicator />
-                    </Radio.Item>
-                    <Radio.Label>{mins} min</Radio.Label>
-                  </Radio.Field>
-                ))}
-              </Radio.Group>
-            </div>
-
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <Typography variant="label-md" tone="muted">
-                Checklist Todos
-              </Typography>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={newTodoLabel}
-                  onChange={(e) => setNewTodoLabel(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addTodo();
-                    }
-                  }}
-                  placeholder="Add todo"
-                  aria-label="Todo item"
-                  className="min-w-0 flex-1 rounded-2xl border border-outline-variant bg-surface-container px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
-                />
-                <Button.Root
-                  type="button"
-                  variant="tonal"
-                  size="md"
-                  onClick={addTodo}
-                >
-                  <Button.Icon name="plus" />
-                  <Button.Label>Add</Button.Label>
-                </Button.Root>
+            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pr-1">
+              <div className="space-y-1.5">
+                <Typography variant="label-md" tone="muted">
+                  Alarm Time
+                </Typography>
+                <TimePicker.Root value={alarmTime} onValueChange={setAlarmTime}>
+                  <TimePicker.Trigger />
+                  <TimePicker.Popover />
+                </TimePicker.Root>
               </div>
 
-              <ul className="min-h-28 max-h-[36vh] flex-1 space-y-2 overflow-y-auto pt-1">
-                {todos.map((todo) => (
-                  <li
-                    key={todo.id}
-                    className="flex items-center justify-between rounded-xl bg-surface-container px-3 py-1.5"
+              <ScheduleField
+                weekdays={weekdays}
+                onWeekdaysChange={setWeekdays}
+              />
+
+              <div className="space-y-2">
+                <Typography variant="label-md" tone="muted">
+                  Snooze Duration
+                </Typography>
+                <Radio.Group
+                  value={snoozeMinutes === null ? "" : String(snoozeMinutes)}
+                  onValueChange={(val) => setSnoozeMinutes(Number(val))}
+                  className="flex-row flex-wrap gap-4"
+                  aria-label="Snooze Duration"
+                >
+                  {SNOOZE_OPTIONS.map((mins) => (
+                    <Radio.Field key={mins}>
+                      <Radio.Item value={String(mins)}>
+                        <Radio.Indicator />
+                      </Radio.Item>
+                      <Radio.Label>{mins} min</Radio.Label>
+                    </Radio.Field>
+                  ))}
+                </Radio.Group>
+              </div>
+
+              <div className="flex min-h-0 flex-1 flex-col gap-2">
+                <Typography variant="label-md" tone="muted">
+                  Checklist
+                </Typography>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newTodoLabel}
+                    onChange={(e) => setNewTodoLabel(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addTodo();
+                      }
+                    }}
+                    placeholder="Add item"
+                    aria-label="Checklist item"
+                    className="min-w-0 flex-1 rounded-2xl border border-outline-variant bg-surface-container px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
+                  />
+                  <Button.Root
+                    type="button"
+                    variant="tonal"
+                    size="md"
+                    onClick={addTodo}
                   >
-                    <Typography variant="body-md">{todo.label}</Typography>
-                    <button
-                      type="button"
-                      onClick={() => removeTodo(todo.id)}
-                      aria-label={`Remove ${todo.label}`}
-                      className="cursor-pointer rounded-full p-1 text-on-surface-variant transition-colors hover:bg-surface-high hover:text-error"
+                    <Button.Icon name="plus" />
+                    <Button.Label>Add</Button.Label>
+                  </Button.Root>
+                </div>
+
+                <ul className="space-y-2 pt-1">
+                  {todos.map((todo) => (
+                    <li
+                      key={todo.id}
+                      className="flex items-center justify-between rounded-xl bg-surface-container px-3 py-1.5"
                     >
-                      <Icon name="trash" size="xs" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      <Typography variant="body-md">{todo.label}</Typography>
+                      <button
+                        type="button"
+                        onClick={() => removeTodo(todo.id)}
+                        aria-label={`Remove ${todo.label}`}
+                        className="cursor-pointer rounded-full p-1 text-on-surface-variant transition-colors hover:bg-surface-high hover:text-error"
+                      >
+                        <Icon name="trash" size="xs" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <div className="flex items-center justify-between pt-2">

@@ -26,6 +26,7 @@ describe("AlarmEditorDialog", () => {
       />,
     );
 
+    expect(screen.getByText("Add Alarm")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Alarm Time" }),
     ).toHaveTextContent(expectedTime);
@@ -39,8 +40,8 @@ describe("AlarmEditorDialog", () => {
 
     await user.click(screen.getByRole("radio", { name: "10 min" }));
 
-    const todoInput = screen.getByLabelText("Todo item");
-    await user.type(todoInput, "Notepad");
+    const checklistInput = screen.getByLabelText("Checklist item");
+    await user.type(checklistInput, "Notepad");
     await user.click(screen.getByRole("button", { name: "Add" }));
 
     expect(screen.getByText("Notepad")).toBeInTheDocument();
@@ -80,6 +81,48 @@ describe("AlarmEditorDialog", () => {
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
         snoozeMinutes: 10,
+        weekdays: ["mon", "tue", "wed", "thu", "fri", "sat"],
+        todos: [],
+      }),
+    );
+  });
+
+  it("defaults repeat days to Mon-Sat (all except Sunday) and toggles days cleanly", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    render(
+      <AlarmEditorDialog
+        open
+        initialTemplate={null}
+        onClose={() => {}}
+        onSave={onSave}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Monday" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Saturday" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Sunday" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Monday" }));
+    await user.click(screen.getByRole("button", { name: "Sunday" }));
+
+    await user.click(screen.getByRole("radio", { name: "5 min" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        snoozeMinutes: 5,
+        weekdays: ["tue", "wed", "thu", "fri", "sat", "sun"],
         todos: [],
       }),
     );

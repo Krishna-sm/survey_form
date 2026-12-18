@@ -10,6 +10,7 @@ const MOCK_TEMPLATES: AlarmTemplateItem[] = [
     alarmTime: "10:45",
     snoozeMinutes: 10,
     isEnabled: true,
+    weekdays: ["mon", "tue", "wed", "thu", "fri"],
     todos: [{ id: "t1", label: "Pitch" }],
   },
   {
@@ -17,6 +18,7 @@ const MOCK_TEMPLATES: AlarmTemplateItem[] = [
     alarmTime: "09:30",
     snoozeMinutes: 10,
     isEnabled: false,
+    weekdays: ["mon", "wed"],
     todos: [{ id: "t2", label: "Pen" }],
   },
 ];
@@ -37,7 +39,7 @@ describe("TemplatesWindow", () => {
     expect(addButtons).toHaveLength(1);
 
     await user.click(addButtons[0]);
-    expect(screen.getByText("New Alarm Template")).toBeInTheDocument();
+    expect(screen.getByText("Add Alarm")).toBeInTheDocument();
   });
 
   it("shows header Add New and alarm rows with toggle switches when populated", () => {
@@ -46,7 +48,9 @@ describe("TemplatesWindow", () => {
     expect(screen.getByRole("heading", { name: "Alarms" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add New" })).toBeInTheDocument();
     expect(screen.getByText("10:45 AM")).toBeInTheDocument();
+    expect(screen.getByText("Weekdays")).toBeInTheDocument();
     expect(screen.getByText("09:30 AM")).toBeInTheDocument();
+    expect(screen.getByText("Mon, Wed")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 

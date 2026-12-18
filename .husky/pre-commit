@@ -1,3 +1,4 @@
 bun fmt --check
 bun run lint
+bun run lint:copy
 bun check

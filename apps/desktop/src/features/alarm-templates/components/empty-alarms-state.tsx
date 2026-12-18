@@ -64,7 +64,7 @@ export function EmptyAlarmsState({ onAddNew }: EmptyAlarmsStateProps) {
           No alarms yet
         </Typography>
         <Typography variant="body-md" tone="muted">
-          Create an alarm template to pop up your daily checklist on schedule.
+          Create an alarm to show your daily checklist on schedule.
         </Typography>
       </div>
 

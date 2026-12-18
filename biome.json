@@ -12,7 +12,8 @@
       "apps/storybook/.storybook/**",
       "apps/storybook/e2e/**",
       "packages/*/src/**",
-      "packages/lib/*.ts"
+      "packages/lib/*.ts",
+      "scripts/*.js"
     ]
   },
   "css": {

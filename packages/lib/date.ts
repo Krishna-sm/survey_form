@@ -96,3 +96,74 @@ export function formatTimeParts(
   const date = setMinutes(setHours(base, hour24), normalizedMin);
   return format(date, outputPattern);
 }
+
+export type Weekday = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+
+export interface WeekdayOption {
+  key: Weekday;
+  letter: string;
+  shortLabel: string;
+  label: string;
+  dayIndex: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+export const WEEKDAY_OPTIONS: readonly WeekdayOption[] = [
+  { key: "mon", letter: "M", shortLabel: "Mon", label: "Monday", dayIndex: 1 },
+  { key: "tue", letter: "T", shortLabel: "Tue", label: "Tuesday", dayIndex: 2 },
+  {
+    key: "wed",
+    letter: "W",
+    shortLabel: "Wed",
+    label: "Wednesday",
+    dayIndex: 3,
+  },
+  {
+    key: "thu",
+    letter: "T",
+    shortLabel: "Thu",
+    label: "Thursday",
+    dayIndex: 4,
+  },
+  { key: "fri", letter: "F", shortLabel: "Fri", label: "Friday", dayIndex: 5 },
+  {
+    key: "sat",
+    letter: "S",
+    shortLabel: "Sat",
+    label: "Saturday",
+    dayIndex: 6,
+  },
+  { key: "sun", letter: "S", shortLabel: "Sun", label: "Sunday", dayIndex: 0 },
+];
+
+const WEEKDAY_OPTION_BY_KEY = new Map(
+  WEEKDAY_OPTIONS.map((option) => [option.key, option] as const),
+);
+
+const WEEKDAY_KEYS = new Set<string>(WEEKDAY_OPTIONS.map((o) => o.key));
+
+/** Validate and normalize an arbitrary list of weekday keys into canonical Mon-Sun order. */
+export function normalizeWeekdays(input: unknown): Weekday[] {
+  if (!Array.isArray(input)) return [];
+  const selected = new Set<Weekday>();
+  for (const item of input) {
+    if (typeof item === "string" && WEEKDAY_KEYS.has(item)) {
+      selected.add(item as Weekday);
+    }
+  }
+  return WEEKDAY_OPTIONS.filter((o) => selected.has(o.key)).map((o) => o.key);
+}
+
+/** Format recurring weekdays into a concise display label, or null when unscheduled. */
+export function formatAlarmSchedule(
+  weekdays: readonly Weekday[],
+): string | null {
+  const normalized = normalizeWeekdays(weekdays);
+  if (normalized.length === 0) return null;
+  if (normalized.length === WEEKDAY_OPTIONS.length) return "Every day";
+  const joined = normalized.join(",");
+  if (joined === "mon,tue,wed,thu,fri") return "Weekdays";
+  if (joined === "sat,sun") return "Weekends";
+  return normalized
+    .map((key) => WEEKDAY_OPTION_BY_KEY.get(key)?.shortLabel ?? key)
+    .join(", ");
+}

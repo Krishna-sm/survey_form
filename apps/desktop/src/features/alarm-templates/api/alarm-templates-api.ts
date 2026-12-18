@@ -1,4 +1,8 @@
-import { DATE_PATTERNS, formatDateInput } from "@survey-form/lib/date";
+import {
+  DATE_PATTERNS,
+  formatDateInput,
+  normalizeWeekdays,
+} from "@survey-form/lib/date";
 import { invoke } from "@tauri-apps/api/core";
 import type { AlarmTemplateItem } from "../types/alarm-template";
 
@@ -8,13 +12,20 @@ function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
+function normalizeStoredTemplate(item: AlarmTemplateItem): AlarmTemplateItem {
+  return {
+    ...item,
+    weekdays: normalizeWeekdays(item.weekdays),
+  };
+}
+
 export function loadAlarmTemplates(): AlarmTemplateItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as AlarmTemplateItem[];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map(normalizeStoredTemplate) : [];
   } catch {
     return [];
   }

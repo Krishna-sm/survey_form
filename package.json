@@ -20,6 +20,7 @@
     "format": "bun fmt --no-script",
     "format:check": "bun fmt --no-script --check",
     "lint": "biome lint .",
+    "lint:copy": "bun scripts/avoid-word.js",
     "check": "bun check --no-script -b",
     "prepare": "husky"
   },

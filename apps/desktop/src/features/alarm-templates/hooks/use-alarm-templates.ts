@@ -1,3 +1,4 @@
+import { normalizeWeekdays } from "@survey-form/lib/date";
 import { useCallback, useState } from "react";
 import { createId } from "../../../utils/id";
 import {
@@ -49,6 +50,8 @@ export function useAlarmTemplates(initialTemplates?: AlarmTemplateItem[]) {
 
   const saveTemplate = useCallback(
     (draft: AlarmTemplateDraft) => {
+      const weekdays = normalizeWeekdays(draft.weekdays ?? []);
+
       if (draft.id) {
         commit(
           templates.map((tpl) =>
@@ -57,6 +60,7 @@ export function useAlarmTemplates(initialTemplates?: AlarmTemplateItem[]) {
                   ...tpl,
                   alarmTime: draft.alarmTime,
                   snoozeMinutes: draft.snoozeMinutes,
+                  weekdays,
                   todos: draft.todos,
                 }
               : tpl,
@@ -68,6 +72,7 @@ export function useAlarmTemplates(initialTemplates?: AlarmTemplateItem[]) {
           alarmTime: draft.alarmTime,
           snoozeMinutes: draft.snoozeMinutes,
           isEnabled: draft.isEnabled ?? true,
+          weekdays,
           todos: draft.todos,
         };
         commit([created, ...templates]);

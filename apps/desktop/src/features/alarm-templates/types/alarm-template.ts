@@ -1,3 +1,14 @@
+import type { Weekday } from "@survey-form/lib/date";
+
+export const DEFAULT_REPEAT_DAYS: Weekday[] = [
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+];
+
 export interface AlarmTodo {
   id: string;
   label: string;
@@ -9,10 +20,16 @@ export interface AlarmTemplateItem {
   alarmTime: string;
   snoozeMinutes: number;
   isEnabled: boolean;
+  /** Recurring weekdays (empty when not repeating by weekday) */
+  weekdays: Weekday[];
   todos: AlarmTodo[];
 }
 
-export type AlarmTemplateDraft = Omit<AlarmTemplateItem, "id" | "isEnabled"> & {
+export type AlarmTemplateDraft = Omit<
+  AlarmTemplateItem,
+  "id" | "isEnabled" | "weekdays"
+> & {
   id?: string;
   isEnabled?: boolean;
+  weekdays?: Weekday[];
 };

@@ -18,6 +18,7 @@ describe("alarm-popup-api", () => {
         alarmTime: "10:45",
         snoozeMinutes: 10,
         isEnabled: true,
+        weekdays: [],
         todos: [
           { id: "t1", label: "Pitch" },
           { id: "t2", label: "Pen" },

@@ -28,6 +28,9 @@ jobs:
       - name: Lint & filename check (Biome)
         run: bun run lint
 
+      - name: UI copy glossary check
+        run: bun run lint:copy
+
       - name: Typecheck monorepo
         run: bunx turbo run check --ui=stream
 
