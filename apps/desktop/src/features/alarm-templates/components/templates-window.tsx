@@ -1,4 +1,8 @@
-import { DATE_PATTERNS, formatDateInput } from "@survey-form/lib/date";
+import {
+  DATE_PATTERNS,
+  formatAlarmSchedule,
+  formatDateInput,
+} from "@survey-form/lib/date";
 import {
   Button,
   Card,
@@ -65,13 +69,14 @@ export function TemplatesWindow({
         ) : (
           <section
             className="flex-1 space-y-3 overflow-y-auto pr-1"
-            aria-label="Alarm templates"
+            aria-label="Alarms"
           >
             {templates.map((template) => {
               const label = formatDateInput(
                 template.alarmTime,
                 DATE_PATTERNS.TIME_12H,
               );
+              const scheduleSummary = formatAlarmSchedule(template.weekdays);
               return (
                 <Card.Root
                   key={template.id}
@@ -83,7 +88,7 @@ export function TemplatesWindow({
                       type="button"
                       onClick={() => openEditEditor(template)}
                       aria-label={`Edit ${label} alarm`}
-                      className="cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                      className="flex cursor-pointer flex-col gap-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                     >
                       <Typography
                         as="span"
@@ -93,6 +98,11 @@ export function TemplatesWindow({
                       >
                         {label}
                       </Typography>
+                      {scheduleSummary ? (
+                        <Typography as="span" variant="body-sm" tone="muted">
+                          {scheduleSummary}
+                        </Typography>
+                      ) : null}
                     </button>
 
                     <div className="flex items-center gap-3">
@@ -109,7 +119,7 @@ export function TemplatesWindow({
                             </button>
                           }
                         />
-                        <Tooltip.Content>Test alarm popup</Tooltip.Content>
+                        <Tooltip.Content>Test alarm</Tooltip.Content>
                       </Tooltip.Root>
 
                       <Switch.Root

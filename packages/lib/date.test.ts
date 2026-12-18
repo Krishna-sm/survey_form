@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   DATE_PATTERNS,
+  formatAlarmSchedule,
   formatDate,
   formatDateInput,
   formatTimeParts,
   getCurrentTime,
+  normalizeWeekdays,
   parseDate,
   parseTimeParts,
 } from "./date";
@@ -73,5 +75,21 @@ describe("packages/lib/date", () => {
     expect(getCurrentTime(DATE_PATTERNS.TIME_12H)).toMatch(
       /^\d{2}:\d{2} (AM|PM)$/,
     );
+  });
+
+  it("normalizes and formats weekday recurrence schedules", () => {
+    expect(normalizeWeekdays(["fri", "mon", "invalid", "mon"])).toEqual([
+      "mon",
+      "fri",
+    ]);
+    expect(formatAlarmSchedule([])).toBeNull();
+    expect(formatAlarmSchedule(["mon", "tue", "wed", "thu", "fri"])).toBe(
+      "Weekdays",
+    );
+    expect(formatAlarmSchedule(["sat", "sun"])).toBe("Weekends");
+    expect(
+      formatAlarmSchedule(["sun", "mon", "tue", "wed", "thu", "fri", "sat"]),
+    ).toBe("Every day");
+    expect(formatAlarmSchedule(["mon", "wed"])).toBe("Mon, Wed");
   });
 });

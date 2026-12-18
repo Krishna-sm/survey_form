@@ -9,6 +9,7 @@ export function buildSeedAlarmTemplates(): AlarmTemplateItem[] {
       alarmTime: "10:45",
       snoozeMinutes: 10,
       isEnabled: true,
+      weekdays: ["mon", "tue", "wed", "thu", "fri"],
       todos: [
         { id: createId(), label: "Pitch" },
         { id: createId(), label: "Pen" },
@@ -21,6 +22,7 @@ export function buildSeedAlarmTemplates(): AlarmTemplateItem[] {
       alarmTime: "09:30",
       snoozeMinutes: 10,
       isEnabled: false,
+      weekdays: ["mon", "wed", "fri"],
       todos: [
         { id: createId(), label: "Sprint notes" },
         { id: createId(), label: "Headset" },
