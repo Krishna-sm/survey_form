@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "../../../packages/ui/src/tokens/tokens.css";
+@source "../../../packages/ui/src";
+@source "../../../apps/desktop/src";

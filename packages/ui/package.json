@@ -5,16 +5,36 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens/tokens.css"
+  },
   "scripts": {
-    "check": "bun check --no-script"
+    "check": "bun check --no-script",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
-    "@survey-form/types": "workspace:*"
+    "@base-ui/react": "^1.9.0",
+    "@survey-form/types": "workspace:*",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.0.0",
+    "tailwind-merge": "^3.3.0"
   },
   "peerDependencies": {
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.1.8"
+    "@storybook/react-vite": "^11.0.7",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "jsdom": "^26.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "vitest": "^4.0.0"
   }
 }

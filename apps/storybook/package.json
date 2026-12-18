@@ -1,0 +1,26 @@
+{
+  "name": "storybook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build",
+    "check": "bun check --no-script",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@storybook/react-vite": "^11.0.7",
+    "@survey-form/ui": "workspace:*",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/bun": "latest",
+    "@types/react": "^19.1.8",
+    "@vitejs/plugin-react": "^6.0.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "storybook": "^11.0.7",
+    "tailwindcss": "^4.2.2",
+    "vite": "^8.0.16"
+  }
+}
