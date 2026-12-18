@@ -14,14 +14,16 @@
     "storybook:build": "bun --filter storybook build",
     "build": "bun --filter desktop build",
     "tauri:build": "bun --filter desktop tauri build",
-    "test": "bun --filter @survey-form/ui test",
+    "test": "turbo run test",
     "test:ui": "bun --filter storybook test:ui",
     "format": "bun fmt --no-script",
     "format:check": "bun fmt --no-script --check",
+    "lint": "biome lint .",
     "check": "bun check --no-script -b",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "husky": "^9.1.7",
     "turbo": "^2.11.17"
   }

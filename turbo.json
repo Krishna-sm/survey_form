@@ -30,6 +30,9 @@
     },
     "//#format:check": {
       "inputs": ["$TURBO_DEFAULT$", "bunfig.toml"]
+    },
+    "//#lint": {
+      "inputs": ["$TURBO_DEFAULT$", "biome.json"]
     }
   }
 }

@@ -15,9 +15,9 @@
         "title": "Daily Survey",
         "width": 800,
         "height": 600,
-        "resizable": false,
+        "resizable": true,
         "fullscreen": false,
-        "maximizable": false
+        "maximizable": true
       }
     ],
     "security": {
