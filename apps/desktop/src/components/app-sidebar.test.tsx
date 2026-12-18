@@ -16,6 +16,7 @@ describe("AppSidebar", () => {
     const collapseButton = screen.getByRole("button", {
       name: "Collapse sidebar",
     });
+    expect(collapseButton.querySelector("img")).not.toBeNull();
 
     await user.click(collapseButton);
 

@@ -1,6 +1,7 @@
 import { DATE_PATTERNS, getCurrentTime } from "@survey-form/lib/date";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { APP_SEMVER } from "../../../utils/app-metadata";
 import { isTauriRuntime } from "../../alarm-templates/api/alarm-templates-api";
 import type {
   InstallLocationValidation,
@@ -68,7 +69,7 @@ export async function fetchInstallerState(): Promise<InstallerBootstrapState> {
       defaultLocation: DEFAULT_WEB_INSTALL_PATH,
       installLocation: stored?.installLocation ?? DEFAULT_WEB_INSTALL_PATH,
       termsAcceptedAt: stored?.termsAcceptedAt ?? null,
-      appVersion: "0.1.0",
+      appVersion: APP_SEMVER,
       termsText: DEFAULT_TERMS_TEXT,
     };
   }
@@ -180,7 +181,7 @@ export async function executeInstallation(
       defaultLocation: DEFAULT_WEB_INSTALL_PATH,
       installLocation: validation.normalizedPath,
       termsAcceptedAt: saved.termsAcceptedAt,
-      appVersion: "0.1.0",
+      appVersion: APP_SEMVER,
       termsText: DEFAULT_TERMS_TEXT,
     };
   }

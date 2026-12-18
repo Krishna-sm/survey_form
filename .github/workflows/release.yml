@@ -1,0 +1,173 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create release as a draft for review before publishing
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    name: Verify Version & Prepare Release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag_name: ${{ steps.version.outputs.tag_name }}
+      release_id: ${{ steps.release.outputs.release_id }}
+      is_draft: ${{ steps.version.outputs.is_draft }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify package versions match tag
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAURI_VERSION=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          PKG_VERSION=$(node -p "require('./apps/desktop/package.json').version")
+          CARGO_VERSION=$(awk -F'"' '/^version = /{print $2; exit}' apps/desktop/src-tauri/Cargo.toml)
+
+          echo "tauri.conf.json: $TAURI_VERSION"
+          echo "package.json:    $PKG_VERSION"
+          echo "Cargo.toml:      $CARGO_VERSION"
+
+          if [[ "$TAURI_VERSION" != "$PKG_VERSION" || "$TAURI_VERSION" != "$CARGO_VERSION" ]]; then
+            echo "::error::Version mismatch across tauri.conf.json ($TAURI_VERSION), package.json ($PKG_VERSION), and Cargo.toml ($CARGO_VERSION)."
+            exit 1
+          fi
+
+          TAG_NAME="v${TAURI_VERSION}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "${TAG_NAME}" ]]; then
+            echo "::error::Git tag '${GITHUB_REF_NAME}' does not match expected '${TAG_NAME}'."
+            exit 1
+          fi
+
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            IS_DRAFT="${{ inputs.draft }}"
+          else
+            IS_DRAFT="false"
+          fi
+
+          echo "version=${TAURI_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "is_draft=${IS_DRAFT}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or reuse draft GitHub Release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ steps.version.outputs.tag_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release create "$TAG_NAME" \
+              --draft \
+              --target "$GITHUB_SHA" \
+              --title "Daily Survey v${VERSION}" \
+              --notes "Preparing Daily Survey v${VERSION} installers..."
+          fi
+
+          RELEASE_ID=$(gh release view "$TAG_NAME" --json databaseId --jq '.databaseId')
+          echo "release_id=${RELEASE_ID}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build (${{ matrix.label }})
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS Apple Silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - label: Windows x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Setup Rust toolchain (${{ matrix.target }})
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Install JS dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build Tauri bundle & upload assets
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VITE_APP_VERSION: ${{ needs.prepare.outputs.tag_name }}
+        with:
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          projectPath: apps/desktop
+          tauriScript: bun run tauri
+          args: --target ${{ matrix.target }}
+
+  publish:
+    name: Finalize Checksums & Release
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate SHA-256 checksums and finalize release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ needs.prepare.outputs.tag_name }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          IS_DRAFT: ${{ needs.prepare.outputs.is_draft }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          gh release download "$TAG_NAME" --dir release-assets --pattern '*.dmg' --pattern '*.exe' --pattern '*.msi' --clobber
+
+          (
+            cd release-assets
+            sha256sum * > ../SHA256SUMS.txt
+          )
+
+          gh release upload "$TAG_NAME" SHA256SUMS.txt --clobber
+
+          cat > RELEASE_NOTES.md <<EOF
+          ## Daily Survey v${VERSION}
+
+          ### Installers
+          - **macOS (Apple Silicon / M-series)**: download the \`.dmg\` image and drag **Daily Survey** to **Applications**.
+          - **Windows (x64)**: download the \`-setup.exe\` installer (no admin required) or \`.msi\` package.
+          - **Source Code**: see the attached \`Source code (zip)\` and \`Source code (tar.gz)\` archives below, or browse the tagged tree in this repository.
+
+          ### Verification & First Launch
+          - Verify downloads with \`SHA256SUMS.txt\`.
+          - Unsigned preview builds:
+            - **macOS**: if Gatekeeper warns about an unidentified developer, right-click **Daily Survey.app** -> **Open**, or allow it under **System Settings -> Privacy & Security**.
+            - **Windows**: if SmartScreen prompts, choose **More info -> Run anyway**.
+          EOF
+
+          if [[ "$IS_DRAFT" == "false" ]]; then
+            gh release edit "$TAG_NAME" --notes-file RELEASE_NOTES.md --draft=false
+          else
+            gh release edit "$TAG_NAME" --notes-file RELEASE_NOTES.md
+          fi

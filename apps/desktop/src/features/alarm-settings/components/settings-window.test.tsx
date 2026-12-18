@@ -64,5 +64,7 @@ describe("SettingsWindow", () => {
 
     await user.click(screen.getByRole("button", { name: "Remove Notebook" }));
     expect(screen.queryByText("Notebook")).not.toBeInTheDocument();
+
+    expect(screen.getByText("v0.1.0")).toBeInTheDocument();
   });
 });

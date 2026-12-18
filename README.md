@@ -1,6 +1,24 @@
 # Daily Survey & Alarm Form (Tauri Monorepo Template)
 
+[![Latest Release](https://img.shields.io/github/v/release/Krishna-sm/survey_form?label=Latest%20Version)](https://github.com/Krishna-sm/survey_form/releases/latest)
+
 A 100% local, zero-login desktop app template built with **Bun**, **Tauri (Rust)**, **React + TypeScript**, **Tailwind CSS**, and local ORM persistence.
+
+## Download
+
+Pre-built installers, release versions, SHA-256 checksums, and tagged source archives are published on [GitHub Releases](https://github.com/Krishna-sm/survey_form/releases/latest) (no login required):
+
+| Platform | Architecture                          | Package               | Download                                                                     |
+| -------- | ------------------------------------- | --------------------- | ---------------------------------------------------------------------------- |
+| macOS    | Apple Silicon (`M1`–`M4` / `aarch64`) | `.dmg`                | [Latest Releases](https://github.com/Krishna-sm/survey_form/releases/latest) |
+| Windows  | x64 (`x86_64`)                        | `-setup.exe` / `.msi` | [Latest Releases](https://github.com/Krishna-sm/survey_form/releases/latest) |
+| Source   | Tagged snapshot                       | `.zip` / `.tar.gz`    | [All Releases](https://github.com/Krishna-sm/survey_form/releases)           |
+
+> [!NOTE]
+> Preview releases are currently unsigned:
+>
+> - **macOS**: right-click **Daily Survey.app** -> **Open**, or allow in **System Settings -> Privacy & Security**.
+> - **Windows**: in SmartScreen, click **More info -> Run anyway**.
 
 ## Story
 

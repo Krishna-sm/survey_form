@@ -6,6 +6,7 @@ import {
   cn,
 } from "@survey-form/ui";
 import { useState } from "react";
+import appIconUrl from "../assets/app-icon.png";
 
 export type AppSection = "alarms" | "history" | "settings";
 
@@ -73,12 +74,13 @@ export function AppSidebar({
                   onClick={toggleCollapsed}
                   aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                   aria-expanded={!collapsed}
-                  className="group/brand relative size-8 shrink-0 rounded-xl px-0 py-0 shadow-level-1"
+                  className="group/brand relative size-8 shrink-0 overflow-hidden rounded-xl px-0 py-0 shadow-level-1"
                 >
-                  <Button.Icon
-                    name="alarm"
-                    size="sm"
-                    className="transition-all duration-150 ease-emphasized group-hover/brand:scale-75 group-hover/brand:opacity-0 group-focus-visible/brand:scale-75 group-focus-visible/brand:opacity-0"
+                  <img
+                    src={appIconUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="size-full object-cover transition-all duration-150 ease-emphasized group-hover/brand:scale-75 group-hover/brand:opacity-0 group-focus-visible/brand:scale-75 group-focus-visible/brand:opacity-0"
                   />
                   <Button.Icon
                     name={collapsed ? "panel-left-open" : "panel-left-close"}

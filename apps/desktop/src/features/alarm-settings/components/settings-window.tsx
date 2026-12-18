@@ -9,6 +9,7 @@ import {
   Typography,
 } from "@survey-form/ui";
 import { type FormEvent, useState } from "react";
+import { APP_VERSION } from "../../../utils/app-metadata";
 import { useAlarmSettings } from "../hooks/use-alarm-settings";
 import type {
   AppearanceMode,
@@ -19,6 +20,7 @@ import type {
 export interface SettingsWindowProps {
   initialSettings?: AppSettings;
   settings?: AppSettings;
+  appVersion?: string;
   onThemeChange?: (mode: AppearanceMode) => void;
   onNotificationsChange?: (enabled: boolean) => void;
   onDefaultSnoozeChange?: (minutes: SnoozeOption | null) => void;
@@ -49,6 +51,7 @@ const SNOOZE_ITEMS: Record<string, string> = {
 export function SettingsWindow({
   initialSettings,
   settings: controlledSettings,
+  appVersion: controlledVersion,
   onThemeChange,
   onNotificationsChange,
   onDefaultSnoozeChange,
@@ -71,6 +74,7 @@ export function SettingsWindow({
   const handleRemoveNote = onRemoveDefaultNote ?? internal.removeDefaultNote;
 
   const [newNoteLabel, setNewNoteLabel] = useState("");
+  const resolvedVersion = controlledVersion ?? APP_VERSION;
 
   const submitNote = (event: FormEvent) => {
     event.preventDefault();
@@ -232,6 +236,12 @@ export function SettingsWindow({
             )}
           </div>
         </Card.Root>
+
+        <footer className="flex items-center justify-center pt-2 text-center">
+          <Typography variant="body-sm" tone="muted">
+            {resolvedVersion}
+          </Typography>
+        </footer>
       </div>
     </main>
   );
