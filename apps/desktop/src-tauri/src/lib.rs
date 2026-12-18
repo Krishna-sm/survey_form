@@ -30,7 +30,7 @@ fn open_alarm_popup(
 
     let popup = WebviewWindowBuilder::new(&app, "alarm-popup", WebviewUrl::App(route.into()))
         .title(format!("Daily Survey — {time_label}"))
-        .inner_size(480.0, 520.0)
+        .inner_size(640.0, 640.0)
         .resizable(false)
         .maximizable(false)
         .minimizable(false)

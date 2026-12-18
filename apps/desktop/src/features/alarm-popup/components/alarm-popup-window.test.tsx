@@ -16,13 +16,14 @@ const PAYLOAD = {
 };
 
 describe("AlarmPopupWindow", () => {
-  it("renders time, snooze, todos with strikethrough when checked, and Complete slider (no text input)", async () => {
+  it("renders single-line time, snooze, background-free todos with strikethrough, and Complete slider", async () => {
     const user = userEvent.setup();
     const onDismissed = vi.fn();
 
     render(<AlarmPopupWindow payload={PAYLOAD} onDismissed={onDismissed} />);
 
-    expect(screen.getByText("10:45 AM")).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { name: "10:45 AM" });
+    expect(heading).toHaveClass("whitespace-nowrap");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 
     const penCheckbox = screen.getByRole("checkbox", { name: "Pen" });
@@ -38,5 +39,23 @@ describe("AlarmPopupWindow", () => {
     sliderHandle.focus();
     await user.keyboard("{Enter}");
     expect(onDismissed).toHaveBeenCalledWith("complete", ["t2"]);
+  });
+
+  it("shows empty checklist illustration when todos is empty", () => {
+    render(
+      <AlarmPopupWindow
+        payload={{
+          templateId: "tpl-empty",
+          timeLabel: "03:43 PM",
+          snoozeMinutes: 10,
+          todos: [],
+        }}
+      />,
+    );
+
+    expect(screen.getByText("No checklist items")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "No checklist items illustration" }),
+    ).toBeInTheDocument();
   });
 });

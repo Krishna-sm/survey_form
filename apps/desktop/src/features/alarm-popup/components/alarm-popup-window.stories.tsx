@@ -29,3 +29,16 @@ export const Default: Story = {
     />
   ),
 };
+
+export const EmptyTodos: Story = {
+  render: () => (
+    <AlarmPopupWindow
+      payload={{
+        templateId: "tpl-empty",
+        timeLabel: "03:43 PM",
+        snoozeMinutes: 10,
+        todos: [],
+      }}
+    />
+  ),
+};
