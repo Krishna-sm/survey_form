@@ -3,7 +3,7 @@ import { Typography } from "../typography/typography";
 import { Switch } from "./switch";
 
 const meta: Meta<typeof Switch.Root> = {
-  title: "Components/Switch",
+  title: "Design System/Inputs/Switch",
   component: Switch.Root,
 };
 

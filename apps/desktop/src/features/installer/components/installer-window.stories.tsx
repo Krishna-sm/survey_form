@@ -2,10 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { InstallerWindow } from "./installer-window";
 
 const meta: Meta<typeof InstallerWindow> = {
-  title: "Desktop/Installer/InstallerWindow",
+  title: "Desktop/Setup/Installer",
   component: InstallerWindow,
   parameters: {
     layout: "fullscreen",
+    docs: {
+      story: {
+        iframeHeight: "560px",
+      },
+    },
   },
 };
 

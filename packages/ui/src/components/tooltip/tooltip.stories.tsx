@@ -3,7 +3,7 @@ import { Button } from "../button/button";
 import { Tooltip } from "./tooltip";
 
 const meta: Meta<typeof Tooltip.Root> = {
-  title: "Components/Tooltip",
+  title: "Design System/Overlays/Tooltip",
   component: Tooltip.Root,
 };
 

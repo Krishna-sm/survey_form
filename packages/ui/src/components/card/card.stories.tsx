@@ -6,7 +6,7 @@ import { Typography } from "../typography/typography";
 import { Card } from "./card";
 
 const meta: Meta<typeof Card.Root> = {
-  title: "Components/Card",
+  title: "Design System/Surfaces/Card",
   component: Card.Root,
 };
 

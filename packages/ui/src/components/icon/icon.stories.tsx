@@ -3,7 +3,7 @@ import { Typography } from "../typography/typography";
 import { ICON_NAMES, Icon } from "./icon";
 
 const meta: Meta<typeof Icon> = {
-  title: "Components/Icon",
+  title: "Design System/Data Display/Icon",
   component: Icon,
   args: {
     name: "alarm",

@@ -5,7 +5,7 @@ import {
 } from "./slide-to-complete";
 
 const meta: Meta<SlideToCompleteProps> = {
-  title: "Components/SlideToComplete",
+  title: "Design System/Actions/Slide To Complete",
   component: SlideToComplete,
   args: {
     label: "Complete",

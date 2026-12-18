@@ -1,0 +1,30 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as AlertWindowStories from "./alarm-popup-window.stories";
+
+<Meta of={AlertWindowStories} />
+
+# Alert Window
+
+Non-closable scheduled alert window displaying the alarm time, checklist items, snooze action, and slide-to-complete confirmation.
+
+<Canvas
+  of={AlertWindowStories.Default}
+  story={{ inline: false, height: "480px" }}
+/>
+
+## Empty Checklist
+
+<Canvas
+  of={AlertWindowStories.EmptyChecklist}
+  story={{ inline: false, height: "440px" }}
+/>
+
+## Props
+
+| Prop                | Type                                                         | Default     | Description                                                                   |
+| ------------------- | ------------------------------------------------------------ | ----------- | ----------------------------------------------------------------------------- |
+| `payload`           | `AlarmPopupPayload`                                          | Required    | Scheduled alarm details (`templateId`, `timeLabel`, `snoozeMinutes`, `todos`) |
+| `initialCheckedIds` | `string[]`                                                   | `undefined` | Optional initial checked checklist item IDs                                   |
+| `onDismissed`       | `(action: AlarmDismissAction, checkedIds: string[]) => void` | `undefined` | Called after Snooze or Complete completes                                     |
+
+<ArgTypes of={AlertWindowStories} />

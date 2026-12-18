@@ -11,7 +11,7 @@ const VARIANTS: ButtonVariant[] = [
 ];
 
 const meta: Meta<ButtonRootProps> = {
-  title: "Components/Button",
+  title: "Design System/Inputs/Button",
   component: Button.Root,
   args: {
     variant: "filled",

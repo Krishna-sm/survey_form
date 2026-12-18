@@ -1,0 +1,22 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as SelectStories from "./select.stories";
+
+<Meta of={SelectStories} />
+
+# Select
+
+Material 3 dropdown select built on Base UI `Select` (`Select.Root`, `Select.Trigger`, `Select.Content`, `Select.Item`).
+
+<Canvas of={SelectStories.Default} story={{ inline: false, height: "280px" }} />
+
+## Props
+
+| Prop            | Type                              | Default     | Description                                                   |
+| --------------- | --------------------------------- | ----------- | ------------------------------------------------------------- |
+| `items`         | `Record<string, string>`          | `undefined` | Lookup mapping option values to human-readable trigger labels |
+| `value`         | `string \| null`                  | `undefined` | Controlled selected option value                              |
+| `defaultValue`  | `string \| null`                  | `undefined` | Initial uncontrolled option value                             |
+| `onValueChange` | `(value: string \| null) => void` | `undefined` | Callback fired when selection changes                         |
+| `placeholder`   | `string`                          | `undefined` | Optional placeholder when nothing is selected                 |
+
+<ArgTypes of={SelectStories} />

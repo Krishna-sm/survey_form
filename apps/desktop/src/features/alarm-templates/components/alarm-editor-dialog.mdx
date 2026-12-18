@@ -1,0 +1,32 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as AlarmEditorStories from "./alarm-editor-dialog.stories";
+
+<Meta of={AlarmEditorStories} />
+
+# Alarm Editor
+
+Create or edit an alarm schedule, repeat weekdays, snooze duration, and checklist items inside an accessible overlay.
+
+<Canvas
+  of={AlarmEditorStories.EditAlarm}
+  story={{ inline: false, height: "560px" }}
+/>
+
+## New Alarm
+
+<Canvas
+  of={AlarmEditorStories.NewAlarm}
+  story={{ inline: false, height: "560px" }}
+/>
+
+## Props
+
+| Prop              | Type                                  | Default     | Description                                                        |
+| ----------------- | ------------------------------------- | ----------- | ------------------------------------------------------------------ |
+| `open`            | `boolean`                             | Required    | Controls open/closed overlay state                                 |
+| `initialTemplate` | `AlarmTemplateItem \| null`           | Required    | Existing alarm record to edit, or `null` when creating a new alarm |
+| `onClose`         | `() => void`                          | Required    | Called when dismissed or canceled                                  |
+| `onSave`          | `(draft: AlarmTemplateDraft) => void` | Required    | Called with validated form data on Save                            |
+| `onDelete`        | `(id: string) => void`                | `undefined` | Optional handler enabling the Delete action in edit mode           |
+
+<ArgTypes of={AlarmEditorStories} />

@@ -53,11 +53,10 @@ function TokensShowcase() {
     <div className="w-[680px] space-y-6 rounded-3xl border border-outline-variant bg-surface p-6 text-on-surface shadow-level-1">
       <div>
         <h2 className="text-xl font-semibold tracking-tight">
-          Material 3 Indigo Semantic Tokens
+          Material 3 Semantic Tokens
         </h2>
         <p className="text-sm text-on-surface-variant">
-          Switch between Indigo Light and Indigo Dark using the Storybook
-          toolbar.
+          Switch between Light and Dark using the Storybook toolbar.
         </p>
       </div>
       <div className="grid grid-cols-3 gap-3">
@@ -76,11 +75,11 @@ function TokensShowcase() {
 }
 
 const meta: Meta<typeof TokensShowcase> = {
-  title: "Foundations/Semantic Tokens",
+  title: "Design System/Foundations/Semantic Tokens",
   component: TokensShowcase,
 };
 
 export default meta;
 type Story = StoryObj<typeof TokensShowcase>;
 
-export const IndigoPalette: Story = {};
+export const ColorPalette: Story = {};

@@ -1,0 +1,25 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as RadioStories from "./radio.stories";
+
+<Meta of={RadioStories} />
+
+# Radio
+
+Single-selection Material 3 radio controls built on Base UI `RadioGroup` and `Radio` (`Radio.Group`, `Radio.Field`, `Radio.Item`, `Radio.Indicator`, `Radio.Label`).
+
+<Canvas
+  of={RadioStories.SnoozeOptions}
+  story={{ inline: false, height: "280px" }}
+/>
+
+## Props
+
+| Prop            | Type                       | Default     | Description                       |
+| --------------- | -------------------------- | ----------- | --------------------------------- |
+| `value`         | `string`                   | `undefined` | Controlled selected option value  |
+| `defaultValue`  | `string`                   | `undefined` | Initial uncontrolled value        |
+| `onValueChange` | `(value: unknown) => void` | `undefined` | Fired when selected radio changes |
+| `disabled`      | `boolean`                  | `false`     | Disables the entire radio group   |
+| `className`     | `string`                   | `undefined` | Optional layout utility classes   |
+
+<ArgTypes of={RadioStories} />
