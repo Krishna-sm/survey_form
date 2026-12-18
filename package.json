@@ -7,8 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun --filter desktop tauri dev",
-    "dev:ui": "bun --filter desktop dev",
+    "dev": "turbo run dev",
+    "dev:ui": "bun --filter desktop dev:ui",
+    "dev:desktop": "bun --filter desktop dev",
     "storybook": "bun --filter storybook dev",
     "storybook:build": "bun --filter storybook build",
     "build": "bun --filter desktop build",
