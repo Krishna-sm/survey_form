@@ -51,9 +51,9 @@ export function TemplatesWindow({
 
   return (
     <Tooltip.Provider delay={150}>
-      <main className="mx-auto flex h-screen max-w-3xl flex-col bg-surface p-8 text-on-surface">
+      <main className="flex h-full min-h-full w-full max-w-5xl flex-col bg-surface p-8 text-on-surface">
         {!isEmpty ? (
-          <header className="mb-6 flex items-center justify-between">
+          <header className="mb-6 flex min-h-10 items-center justify-between gap-4">
             <Typography as="h1" variant="title-lg">
               Alarms
             </Typography>
@@ -68,7 +68,7 @@ export function TemplatesWindow({
           <EmptyAlarmsState onAddNew={openNewEditor} />
         ) : (
           <section
-            className="flex-1 space-y-3 overflow-y-auto pr-1"
+            className="-mx-2 flex-1 space-y-3 overflow-y-auto px-2 py-2"
             aria-label="Alarms"
           >
             {templates.map((template) => {

@@ -208,6 +208,7 @@ pub fn run() {
             commands::delete_alarm_template,
             commands::create_schedule_response,
             commands::list_schedule_responses,
+            commands::list_history_entries,
             commands::create_snooze,
             commands::list_snoozes,
             commands::resolve_snooze

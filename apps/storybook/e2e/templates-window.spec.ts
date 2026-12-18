@@ -39,6 +39,20 @@ test.describe("Templates Window (Storybook Web)", () => {
     await expect(page.getByText("Weekdays")).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
 
+    const alarmsSectionBox = await page
+      .getByRole("region", { name: "Alarms" })
+      .boundingBox();
+    const firstCardBox = await page
+      .locator('[data-variant="elevated"]')
+      .first()
+      .boundingBox();
+    expect(
+      (firstCardBox?.x ?? 0) - (alarmsSectionBox?.x ?? 0),
+    ).toBeGreaterThanOrEqual(8);
+    expect(
+      (firstCardBox?.y ?? 0) - (alarmsSectionBox?.y ?? 0),
+    ).toBeGreaterThanOrEqual(8);
+
     const toggle = page.getByRole("switch", { name: "Toggle 10:45 AM alarm" });
     await expect(toggle).toBeChecked();
     await toggle.click();

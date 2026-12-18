@@ -5,9 +5,9 @@ use uuid::Uuid;
 
 use super::models::{
     AlarmTemplateDto, AlarmTemplateRow, AlarmTodoDto, AlarmTodoInput, CreateAlarmTemplateInput,
-    CreateScheduleResponseInput, CreateSnoozeInput, NewAlarmTemplateRow, NewScheduleResponseRow,
-    NewSnoozeRow, ScheduleResponseDto, ScheduleResponseRow, SnoozeDto, SnoozeRow,
-    UpdateAlarmTemplateInput, UpdateAlarmTemplateRow,
+    CreateScheduleResponseInput, CreateSnoozeInput, HistoryEntryDto, NewAlarmTemplateRow,
+    NewScheduleResponseRow, NewSnoozeRow, ScheduleResponseDto, ScheduleResponseRow, SnoozeDto,
+    SnoozeRow, UpdateAlarmTemplateInput, UpdateAlarmTemplateRow,
 };
 use super::schema::{alarm_templates, schedule_response, snooze};
 
@@ -185,6 +185,50 @@ pub fn list_schedule_responses(
 
     rows.into_iter()
         .map(ScheduleResponseDto::try_from)
+        .collect()
+}
+
+/// List read-only history entries joined with parent alarm time and checklist snapshot, newest first.
+pub fn list_history_entries(
+    conn: &mut SqliteConnection,
+    template_id_filter: Option<&str>,
+) -> Result<Vec<HistoryEntryDto>, String> {
+    let mut query = schedule_response::table
+        .inner_join(alarm_templates::table)
+        .into_boxed();
+    if let Some(tid) = template_id_filter {
+        query = query.filter(schedule_response::template_id.eq(tid));
+    }
+
+    let rows: Vec<(ScheduleResponseRow, AlarmTemplateRow)> = query
+        .order((
+            schedule_response::scheduled_for.desc(),
+            schedule_response::completed_at.desc(),
+        ))
+        .select((
+            ScheduleResponseRow::as_select(),
+            AlarmTemplateRow::as_select(),
+        ))
+        .load(conn)
+        .map_err(|err| err.to_string())?;
+
+    rows.into_iter()
+        .map(|(resp, tpl)| {
+            let checked_items: Vec<AlarmTodoDto> =
+                serde_json::from_str(&resp.checked_items_json).map_err(|e| e.to_string())?;
+            let checklist_items: Vec<AlarmTodoDto> =
+                serde_json::from_str(&tpl.todos_json).map_err(|e| e.to_string())?;
+            Ok(HistoryEntryDto {
+                id: resp.id,
+                template_id: resp.template_id,
+                alarm_time: tpl.alarm_time,
+                scheduled_for: resp.scheduled_for,
+                checked_items,
+                checklist_items,
+                status: resp.status,
+                completed_at: resp.completed_at,
+            })
+        })
         .collect()
 }
 
@@ -467,6 +511,11 @@ mod tests {
             list_schedule_responses(&mut conn, Some(&template.id)).expect("list responses");
         assert_eq!(responses.len(), 1);
         assert_eq!(responses[0].checked_items[0].label, "Pen");
+
+        let history = list_history_entries(&mut conn, Some(&template.id)).expect("list history");
+        assert_eq!(history.len(), 1);
+        assert_eq!(history[0].alarm_time, "09:30");
+        assert_eq!(history[0].checked_items[0].label, "Pen");
 
         // Deleting parent template cascades to child schedule_response and snooze rows.
         assert!(delete_alarm_template(&mut conn, &template.id).expect("cascade delete"));

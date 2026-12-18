@@ -1,12 +1,21 @@
 import {
+  addMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
   format,
   getHours,
   getMinutes,
+  isSameDay,
+  isSameMonth,
   isValid,
   parse,
+  parseISO,
   setHours,
   setMinutes,
   startOfDay,
+  startOfMonth,
+  startOfWeek,
 } from "date-fns";
 
 export const DATE_PATTERNS = {
@@ -15,6 +24,8 @@ export const DATE_PATTERNS = {
   DATE_ISO: "yyyy-MM-dd",
   DATETIME_ISO: "yyyy-MM-dd'T'HH:mm:ss",
   DISPLAY_DATE: "MMM d, yyyy",
+  DISPLAY_MONTH_YEAR: "MMMM yyyy",
+  DISPLAY_WEEKDAY_DATE: "EEEE, MMM d, yyyy",
   DISPLAY_DATETIME: "MMM d, yyyy hh:mm a",
 } as const;
 
@@ -166,4 +177,73 @@ export function formatAlarmSchedule(
   return normalized
     .map((key) => WEEKDAY_OPTION_BY_KEY.get(key)?.shortLabel ?? key)
     .join(", ");
+}
+
+/** Return the first-of-month ISO date ("yyyy-MM-dd") for an optional ISO date string. */
+export function getMonthAnchorIso(dateIso: string | null): string {
+  const parsed = dateIso ? parseDate(dateIso, DATE_PATTERNS.DATE_ISO) : null;
+  return format(startOfMonth(parsed ?? new Date()), DATE_PATTERNS.DATE_ISO);
+}
+
+/** Shift a month anchor ("yyyy-MM-dd") by deltaMonths and return its new anchor ISO date. */
+export function shiftMonthIso(
+  monthAnchorIso: string,
+  deltaMonths: number,
+): string {
+  const parsed =
+    parseDate(monthAnchorIso, DATE_PATTERNS.DATE_ISO) ?? new Date();
+  return format(
+    startOfMonth(addMonths(parsed, deltaMonths)),
+    DATE_PATTERNS.DATE_ISO,
+  );
+}
+
+export interface CalendarMonthDay {
+  iso: string;
+  dayNumber: number;
+  inCurrentMonth: boolean;
+  isToday: boolean;
+}
+
+/** Build the Monday-first week-aligned calendar grid for the given month anchor ISO date. */
+export function getCalendarMonthDays(
+  monthAnchorIso: string,
+): CalendarMonthDay[] {
+  const anchor =
+    parseDate(monthAnchorIso, DATE_PATTERNS.DATE_ISO) ??
+    startOfMonth(new Date());
+  const monthStart = startOfMonth(anchor);
+  const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+  const gridEnd = endOfWeek(endOfMonth(monthStart), { weekStartsOn: 1 });
+  const today = startOfDay(new Date());
+
+  return eachDayOfInterval({ start: gridStart, end: gridEnd }).map((day) => ({
+    iso: format(day, DATE_PATTERNS.DATE_ISO),
+    dayNumber: day.getDate(),
+    inCurrentMonth: isSameMonth(day, monthStart),
+    isToday: isSameDay(day, today),
+  }));
+}
+
+function parseTimestamp(input: string): Date | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  const parsed = parseISO(trimmed);
+  if (isValid(parsed)) return parsed;
+  return parseDate(trimmed, DATE_PATTERNS.DATE_ISO);
+}
+
+/** Extract local ISO date ("yyyy-MM-dd") from any ISO date or timestamp string. */
+export function extractDateIso(input: string): string | null {
+  const parsed = parseTimestamp(input);
+  return parsed ? format(parsed, DATE_PATTERNS.DATE_ISO) : null;
+}
+
+/** Format any ISO date or timestamp string using a date-fns pattern. */
+export function formatIsoTimestamp(
+  input: string,
+  pattern: DatePattern = DATE_PATTERNS.TIME_12H,
+): string {
+  const parsed = parseTimestamp(input);
+  return parsed ? format(parsed, pattern) : input;
 }

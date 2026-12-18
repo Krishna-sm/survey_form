@@ -62,6 +62,19 @@ pub struct ScheduleResponseDto {
     pub completed_at: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryEntryDto {
+    pub id: String,
+    pub template_id: String,
+    pub alarm_time: String,
+    pub scheduled_for: String,
+    pub checked_items: Vec<AlarmTodoDto>,
+    pub checklist_items: Vec<AlarmTodoDto>,
+    pub status: String,
+    pub completed_at: String,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateScheduleResponseInput {
