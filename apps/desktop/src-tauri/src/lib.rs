@@ -1,13 +1,74 @@
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::menu::{Menu, PredefinedMenuItem, Submenu};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+struct AlarmPopupLock(Arc<AtomicBool>);
+
 #[tauri::command]
 fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
+#[tauri::command]
+fn open_alarm_popup(
+    app: AppHandle,
+    lock: State<'_, AlarmPopupLock>,
+    template_id: String,
+    time_label: String,
+) -> Result<(), String> {
+    lock.0.store(false, Ordering::SeqCst);
+
+    if let Some(existing) = app.get_webview_window("alarm-popup") {
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+
+    let route = format!("index.html?window=popup&id={template_id}");
+    let allow_close = lock.0.clone();
+
+    let popup = WebviewWindowBuilder::new(&app, "alarm-popup", WebviewUrl::App(route.into()))
+        .title(format!("Daily Survey — {time_label}"))
+        .inner_size(480.0, 520.0)
+        .resizable(false)
+        .maximizable(false)
+        .minimizable(false)
+        .closable(false)
+        .fullscreen(false)
+        .always_on_top(true)
+        .center()
+        .build()
+        .map_err(|err| err.to_string())?;
+
+    popup.on_window_event(move |event| {
+        if let WindowEvent::CloseRequested { api, .. } = event {
+            if !allow_close.load(Ordering::SeqCst) {
+                api.prevent_close();
+            }
+        }
+    });
+
+    Ok(())
+}
+
+#[tauri::command]
+fn dismiss_alarm_popup(
+    app: AppHandle,
+    lock: State<'_, AlarmPopupLock>,
+    action: String,
+    template_id: String,
+) -> Result<(), String> {
+    let _ = (action, template_id);
+    lock.0.store(true, Ordering::SeqCst);
+    if let Some(popup) = app.get_webview_window("alarm-popup") {
+        popup.close().map_err(|err| err.to_string())?;
+    }
+    Ok(())
+}
+
 #[cfg(target_os = "macos")]
-fn build_app_menu<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) -> tauri::Result<Menu<R>> {
+fn build_app_menu<R: tauri::Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let app_name = handle
         .config()
         .product_name
@@ -29,16 +90,21 @@ fn build_app_menu<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) -> tauri::Res
 }
 
 #[cfg(not(target_os = "macos"))]
-fn build_app_menu<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) -> tauri::Result<Menu<R>> {
+fn build_app_menu<R: tauri::Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     Menu::new(handle)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(AlarmPopupLock(Arc::new(AtomicBool::new(false))))
         .menu(build_app_menu)
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![
+            greet,
+            open_alarm_popup,
+            dismiss_alarm_popup
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

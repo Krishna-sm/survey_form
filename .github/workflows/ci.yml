@@ -25,6 +25,9 @@ jobs:
       - name: Format check
         run: bun fmt --check
 
+      - name: Lint & filename check (Biome)
+        run: bun run lint
+
       - name: Typecheck monorepo
         run: bunx turbo run check --ui=stream
 

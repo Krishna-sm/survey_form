@@ -1,2 +1,3 @@
 bun fmt --check
+bun run lint
 bun check
