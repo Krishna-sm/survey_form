@@ -39,4 +39,17 @@ describe("Button", () => {
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it("supports destructive-ghost variant with error token", () => {
+    render(
+      <Button.Root variant="destructive-ghost">
+        <Button.Icon name="trash" />
+        <Button.Label>Delete</Button.Label>
+      </Button.Root>,
+    );
+
+    const button = screen.getByRole("button", { name: "Delete" });
+    expect(button).toHaveAttribute("data-variant", "destructive-ghost");
+    expect(button).toHaveClass("bg-transparent", "text-error");
+  });
 });

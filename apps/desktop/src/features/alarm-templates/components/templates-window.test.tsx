@@ -26,11 +26,13 @@ describe("TemplatesWindow", () => {
     window.localStorage.clear();
   });
 
-  it("shows empty illustration with primary Add New CTA and hides header Add New when empty", async () => {
+  it("shows empty illustration with primary Add New CTA and hides header when empty", async () => {
     const user = userEvent.setup();
     render(<TemplatesWindow initialTemplates={[]} />);
 
-    expect(screen.getByRole("heading", { name: "Alarms" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Alarms" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("No alarms yet")).toBeInTheDocument();
 
     const addButtons = screen.getAllByRole("button", { name: "Add New" });

@@ -48,17 +48,17 @@ export function TemplatesWindow({
   return (
     <Tooltip.Provider delay={150}>
       <main className="mx-auto flex h-screen max-w-3xl flex-col bg-surface p-8 text-on-surface">
-        <header className="mb-6 flex items-center justify-between">
-          <Typography as="h1" variant="title-lg">
-            Alarms
-          </Typography>
-          {!isEmpty ? (
+        {!isEmpty ? (
+          <header className="mb-6 flex items-center justify-between">
+            <Typography as="h1" variant="title-lg">
+              Alarms
+            </Typography>
             <Button.Root variant="tonal" size="md" onClick={openNewEditor}>
               <Button.Icon name="plus" />
               <Button.Label>Add New</Button.Label>
             </Button.Root>
-          ) : null}
-        </header>
+          </header>
+        ) : null}
 
         {isEmpty ? (
           <EmptyAlarmsState onAddNew={openNewEditor} />

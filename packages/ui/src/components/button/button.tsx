@@ -4,7 +4,7 @@ import { cn } from "../../utils/cn";
 import { Icon, type IconName, type IconSize } from "../icon/icon";
 
 export type ButtonVariant =
-  "filled" | "tonal" | "outlined" | "text" | "elevated";
+  "filled" | "tonal" | "outlined" | "text" | "elevated" | "destructive-ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -15,6 +15,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "border border-outline bg-transparent text-primary hover:border-primary",
   text: "bg-transparent text-primary",
   elevated: "bg-surface-low text-primary shadow-level-1 hover:shadow-level-2",
+  "destructive-ghost": "bg-transparent text-error focus-visible:outline-error",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
