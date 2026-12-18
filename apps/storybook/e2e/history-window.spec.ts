@@ -23,6 +23,32 @@ test.describe("Sidebar & Alarm History (Storybook Web)", () => {
 
     await page.getByRole("button", { name: "History" }).click();
     await expect(page.getByTestId("active-section")).toHaveText("history");
+
+    const collapseToggle = page.getByRole("button", {
+      name: "Collapse sidebar",
+    });
+    await collapseToggle.hover();
+    await collapseToggle.click();
+
+    await expect(page.getByText("Daily Survey")).toBeHidden();
+    const sidebar = page.getByRole("complementary", {
+      name: "Primary navigation",
+    });
+    await expect(sidebar).toHaveAttribute("data-collapsed", "true");
+    await expect(async () => {
+      const box = await sidebar.boundingBox();
+      expect(box?.width ?? 999).toBeLessThanOrEqual(70);
+    }).toPass();
+
+    const alarmsIconBtn = page.getByRole("button", { name: "Alarms" });
+    await alarmsIconBtn.hover();
+    await expect(page.getByRole("tooltip", { name: "Alarms" })).toBeVisible();
+
+    await alarmsIconBtn.click();
+    await expect(page.getByTestId("active-section")).toHaveText("alarms");
+
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(page.getByText("Daily Survey")).toBeVisible();
   });
 
   test("renders read-only date-wise linear history and filters via calendar", async ({

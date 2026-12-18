@@ -21,7 +21,7 @@ function App() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-surface text-on-surface">
+    <div className="flex h-screen min-w-[800px] overflow-hidden bg-surface text-on-surface">
       <AppSidebar activeSection={section} onSelectSection={setSection} />
       <div className="min-w-0 flex-1 overflow-y-auto">
         {section === "alarms" ? <TemplatesWindow /> : <HistoryWindow />}
