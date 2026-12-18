@@ -15,7 +15,7 @@ const THUMB_SIZE = 44;
 const TRACK_PADDING = 4;
 const COMPLETE_THRESHOLD = 0.78;
 
-/** Material 3 Indigo slide-to-complete action bar for dismissing alarm popups. */
+/** Material 3 slide-to-complete action bar for dismissing alarm alerts. */
 export function SlideToComplete({
   label = "Complete",
   completedLabel = "Completed",
@@ -99,7 +99,7 @@ export function SlideToComplete({
         className,
       )}
     >
-      {/* Animated Indigo fill trail */}
+      {/* Animated primary fill trail */}
       <div
         aria-hidden="true"
         className={cn(

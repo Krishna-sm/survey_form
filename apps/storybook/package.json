@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0",
+    "@storybook/addon-docs": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
     "@survey-form/ui": "workspace:*",
     "@tailwindcss/vite": "^4.2.2",
@@ -19,6 +20,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "remark-gfm": "^4.0.1",
     "storybook": "^11.0.7",
     "tailwindcss": "^4.2.2",
     "vite": "^8.0.16"

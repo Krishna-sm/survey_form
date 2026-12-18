@@ -1,0 +1,28 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as HistoryViewStories from "./history-window.stories";
+
+<Meta of={HistoryViewStories} />
+
+# History View
+
+Read-only date-wise timeline of completed alarm responses with single-open accordion notes and calendar filtering.
+
+<Canvas
+  of={HistoryViewStories.Default}
+  story={{ inline: false, height: "520px" }}
+/>
+
+## Empty State
+
+<Canvas
+  of={HistoryViewStories.Empty}
+  story={{ inline: false, height: "440px" }}
+/>
+
+## Props
+
+| Prop             | Type             | Default     | Description                                                      |
+| ---------------- | ---------------- | ----------- | ---------------------------------------------------------------- |
+| `initialEntries` | `HistoryEntry[]` | `undefined` | Optional recorded response history entries for stories and tests |
+
+<ArgTypes of={HistoryViewStories} />

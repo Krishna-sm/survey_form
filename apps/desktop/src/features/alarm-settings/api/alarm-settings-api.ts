@@ -58,7 +58,7 @@ export function resolveAppliedTheme(mode: AppearanceMode): "light" | "dark" {
     : "light";
 }
 
-/** Apply light or dark Indigo tokens on the document root element. */
+/** Apply light or dark theme tokens on the document root element. */
 export function applyAppearance(mode: AppearanceMode): "light" | "dark" {
   const resolved = resolveAppliedTheme(mode);
   if (typeof document !== "undefined") {

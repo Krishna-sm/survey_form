@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Progress } from "./progress";
 
 const meta: Meta<typeof Progress.Root> = {
-  title: "UI/Progress",
+  title: "Design System/Feedback/Progress",
   component: Progress.Root,
 };
 

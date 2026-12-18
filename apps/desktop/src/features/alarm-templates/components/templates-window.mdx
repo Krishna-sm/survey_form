@@ -1,0 +1,29 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as AlarmsViewStories from "./templates-window.stories";
+
+<Meta of={AlarmsViewStories} />
+
+# Alarms View
+
+Primary alarm management workspace showing scheduled times, active recurrence days, quick preview test button, and enable switches.
+
+<Canvas
+  of={AlarmsViewStories.Default}
+  story={{ inline: false, height: "520px" }}
+/>
+
+## Empty State
+
+<Canvas
+  of={AlarmsViewStories.Empty}
+  story={{ inline: false, height: "460px" }}
+/>
+
+## Props
+
+| Prop               | Type                                | Default     | Description                                              |
+| ------------------ | ----------------------------------- | ----------- | -------------------------------------------------------- |
+| `initialTemplates` | `AlarmTemplateItem[]`               | `undefined` | Optional controlled list of alarms for stories and tests |
+| `onPreviewPopup`   | `(item: AlarmTemplateItem) => void` | `undefined` | Optional handler for previewing an alarm alert window    |
+
+<ArgTypes of={AlarmsViewStories} />

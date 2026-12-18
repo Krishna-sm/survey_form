@@ -1,0 +1,20 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as SlideStories from "./slide-to-complete.stories";
+
+<Meta of={SlideStories} />
+
+# Slide To Complete
+
+Gesture and keyboard-accessible confirmation slider preventing accidental alarm dismissal.
+
+<Canvas of={SlideStories.Default} story={{ inline: false, height: "200px" }} />
+
+## Props
+
+| Prop         | Type         | Default      | Description                                                               |
+| ------------ | ------------ | ------------ | ------------------------------------------------------------------------- |
+| `label`      | `string`     | `"Complete"` | Prompt shown across the slider track                                      |
+| `onComplete` | `() => void` | Required     | Callback invoked once dragged past threshold or activated via Enter/Space |
+| `className`  | `string`     | `undefined`  | Optional track container styling                                          |
+
+<ArgTypes of={SlideStories} />

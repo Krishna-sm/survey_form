@@ -38,10 +38,15 @@ const STORY_ENTRIES: HistoryEntry[] = [
 ];
 
 const meta: Meta<typeof HistoryWindow> = {
-  title: "Desktop/AlarmHistory/HistoryWindow",
+  title: "Desktop/History/History View",
   component: HistoryWindow,
   parameters: {
     layout: "fullscreen",
+    docs: {
+      story: {
+        iframeHeight: "520px",
+      },
+    },
   },
 };
 

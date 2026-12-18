@@ -1,0 +1,23 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as TooltipStories from "./tooltip.stories";
+
+<Meta of={TooltipStories} />
+
+# Tooltip
+
+Hover and focus hint surface built on Base UI `Tooltip` (`Tooltip.Provider`, `Tooltip.Root`, `Tooltip.Trigger`, `Tooltip.Content`).
+
+<Canvas
+  of={TooltipStories.Default}
+  story={{ inline: false, height: "220px" }}
+/>
+
+## Props
+
+| Prop         | Type                                     | Default | Description                                            |
+| ------------ | ---------------------------------------- | ------- | ------------------------------------------------------ |
+| `delay`      | `number`                                 | `200`   | Hover open delay in milliseconds on `Tooltip.Provider` |
+| `side`       | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | Preferred placement on `Tooltip.Content`               |
+| `sideOffset` | `number`                                 | `8`     | Distance in px from trigger element                    |
+
+<ArgTypes of={TooltipStories} />

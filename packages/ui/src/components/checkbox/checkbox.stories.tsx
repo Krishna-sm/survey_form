@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Checkbox } from "./checkbox";
 
 const meta: Meta<typeof Checkbox.Root> = {
-  title: "Components/Checkbox",
+  title: "Design System/Inputs/Checkbox",
   component: Checkbox.Root,
 };
 

@@ -4,7 +4,7 @@ export interface EmptyAlarmsStateProps {
   onAddNew: () => void;
 }
 
-/** Material 3 Indigo empty-state illustration with primary CTA when no alarms exist. */
+/** Material 3 empty-state illustration with primary CTA when no alarms exist. */
 export function EmptyAlarmsState({ onAddNew }: EmptyAlarmsStateProps) {
   return (
     <section

@@ -1,6 +1,6 @@
 import { Typography } from "@survey-form/ui";
 
-/** Material 3 Indigo empty-state illustration when an alarm has no checklist todos. */
+/** Material 3 empty-state illustration when an alarm has no checklist items. */
 export function EmptyPopupTodosState() {
   return (
     <section

@@ -2,10 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SettingsWindow } from "./settings-window";
 
 const meta: Meta<typeof SettingsWindow> = {
-  title: "Desktop/AlarmSettings/SettingsWindow",
+  title: "Desktop/Settings/Settings View",
   component: SettingsWindow,
   parameters: {
     layout: "fullscreen",
+    docs: {
+      story: {
+        iframeHeight: "560px",
+      },
+    },
   },
 };
 

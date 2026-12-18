@@ -5,7 +5,7 @@ test.describe("Settings Window (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-alarmsettings-settingswindow--default&viewMode=story",
+      "/iframe.html?id=desktop-settings-settings-view--default&viewMode=story",
     );
 
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
@@ -51,7 +51,7 @@ test.describe("Settings Window (Storybook Web)", () => {
 
   test("sidebar switches to Settings section", async ({ page }) => {
     await page.goto(
-      "/iframe.html?id=desktop-navigation-appsidebar--default&viewMode=story",
+      "/iframe.html?id=desktop-navigation-sidebar--default&viewMode=story",
     );
 
     await page.getByRole("button", { name: "Settings" }).click();

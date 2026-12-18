@@ -97,7 +97,7 @@ function ProgressIndicator({ className, ...rest }: ProgressIndicatorProps) {
   );
 }
 
-/** Material 3 Indigo progress indicator built on Base UI Progress. */
+/** Material 3 progress indicator built on Base UI Progress. */
 export const Progress = {
   Root: ProgressRoot,
   Label: ProgressLabel,

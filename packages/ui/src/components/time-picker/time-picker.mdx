@@ -1,0 +1,30 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as TimePickerStories from "./time-picker.stories";
+
+<Meta of={TimePickerStories} />
+
+# Time Picker
+
+Gesture-friendly Material 3 clock-dial time selector (`TimePicker.Root`, `TimePicker.Trigger`, `TimePicker.Popover`, `TimePicker.Dial`).
+
+<Canvas
+  of={TimePickerStories.Popover}
+  story={{ inline: false, height: "460px" }}
+/>
+
+## Inline Clock Dial
+
+<Canvas
+  of={TimePickerStories.InlineDial}
+  story={{ inline: false, height: "460px" }}
+/>
+
+## Props
+
+| Prop            | Type                     | Default     | Description                                          |
+| --------------- | ------------------------ | ----------- | ---------------------------------------------------- |
+| `value`         | `string`                 | Required    | Selected 24-hour time formatted as `"HH:mm"`         |
+| `onValueChange` | `(next: string) => void` | Required    | Called with normalized `"HH:mm"` string on selection |
+| `className`     | `string`                 | `undefined` | Optional container classes on trigger/dial           |
+
+<ArgTypes of={TimePickerStories} />

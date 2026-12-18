@@ -1,0 +1,28 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as ButtonStories from "./button.stories";
+
+<Meta of={ButtonStories} />
+
+# Button
+
+Material 3 pill button built on Base UI `Button` with compound composition (`Button.Root`, `Button.Icon`, `Button.Label`).
+
+<Canvas of={ButtonStories.Default} story={{ inline: false, height: "180px" }} />
+
+## Variants
+
+<Canvas
+  of={ButtonStories.AllVariants}
+  story={{ inline: false, height: "220px" }}
+/>
+
+## Props
+
+| Prop        | Type                                                                               | Default     | Description                           |
+| ----------- | ---------------------------------------------------------------------------------- | ----------- | ------------------------------------- |
+| `variant`   | `"filled" \| "tonal" \| "outlined" \| "text" \| "elevated" \| "destructive-ghost"` | `"filled"`  | Material 3 surface and emphasis style |
+| `size`      | `"sm" \| "md" \| "lg"`                                                             | `"md"`      | Button height and horizontal padding  |
+| `disabled`  | `boolean`                                                                          | `false`     | Disables pointer/keyboard interaction |
+| `className` | `string`                                                                           | `undefined` | Optional utility overrides            |
+
+<ArgTypes of={ButtonStories} />

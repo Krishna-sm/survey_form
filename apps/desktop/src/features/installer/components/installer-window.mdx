@@ -1,0 +1,41 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as InstallerStories from "./installer-window.stories";
+
+<Meta of={InstallerStories} />
+
+# Installer
+
+Full-screen guided **Daily Survey** setup flow with a vertical step sidebar covering Terms acceptance, Install Location validation, and determinate installation progress.
+
+<Canvas
+  of={InstallerStories.TermsStep}
+  story={{ inline: false, height: "560px" }}
+/>
+
+## Install Location
+
+<Canvas
+  of={InstallerStories.LocationStep}
+  story={{ inline: false, height: "560px" }}
+/>
+
+## Live Progress
+
+<Canvas
+  of={InstallerStories.InstallingProgress}
+  story={{ inline: false, height: "560px" }}
+/>
+
+## Props
+
+| Prop                   | Type                   | Default                            | Description                                                                          |
+| ---------------------- | ---------------------- | ---------------------------------- | ------------------------------------------------------------------------------------ |
+| `initialStep`          | `InstallerStep`        | `"terms"`                          | Active setup step (`"terms" \| "location" \| "installing" \| "complete" \| "error"`) |
+| `initialTermsAccepted` | `boolean`              | `false`                            | Initial acceptance state of Terms & Conditions                                       |
+| `initialLocation`      | `string`               | `"/Applications/Daily Survey.app"` | Initial install path shown in Destination folder                                     |
+| `initialProgress`      | `InstallProgressState` | `undefined`                        | Progress bar state (`percent`, `statusLabel`, `detail`)                              |
+| `initialError`         | `string \| null`       | `null`                             | Error message shown when in `"error"` state                                          |
+| `controlledFixtures`   | `boolean`              | `false`                            | Disables mount/location async side effects for static previews                       |
+| `onComplete`           | `() => void`           | `undefined`                        | Triggered when **Launch Daily Survey** is clicked                                    |
+
+<ArgTypes of={InstallerStories} />

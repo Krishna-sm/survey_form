@@ -1,0 +1,24 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as SidebarStories from "./app-sidebar.stories";
+
+<Meta of={SidebarStories} />
+
+# Sidebar
+
+Collapsible desktop navigation rail switching between Alarms and History sections, with icon tooltips when collapsed.
+
+<Canvas
+  of={SidebarStories.Default}
+  story={{ inline: false, height: "480px" }}
+/>
+
+## Props
+
+| Prop                | Type                            | Default     | Description                                            |
+| ------------------- | ------------------------------- | ----------- | ------------------------------------------------------ |
+| `activeSection`     | `"alarms" \| "history"`         | Required    | Currently active navigation section                    |
+| `onSelectSection`   | `(section: AppSection) => void` | Required    | Callback triggered when a navigation button is clicked |
+| `collapsed`         | `boolean`                       | `undefined` | Optional controlled collapsed rail state               |
+| `onCollapsedChange` | `(collapsed: boolean) => void`  | `undefined` | Called when the brand collapse toggle is activated     |
+
+<ArgTypes of={SidebarStories} />

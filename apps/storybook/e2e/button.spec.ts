@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Button (Storybook Web)", () => {
-  test("renders all Material 3 variants with Indigo theme and transitions", async ({
+  test("renders all Material 3 variants with theme tokens and transitions", async ({
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=components-button--all-variants&viewMode=story",
+      "/iframe.html?id=design-system-inputs-button--all-variants&viewMode=story",
     );
 
     const filledBtn = page.getByRole("button", { name: "filled" });
@@ -19,7 +19,7 @@ test.describe("Button (Storybook Web)", () => {
       };
     });
 
-    // Light Indigo primary (#4355b9 -> rgb(67, 85, 185))
+    // Light theme primary (#4355b9 -> rgb(67, 85, 185))
     expect(styles.bg).toBe("rgb(67, 85, 185)");
     expect(styles.transitionDuration).not.toBe("0s");
 
@@ -36,15 +36,13 @@ test.describe("Button (Storybook Web)", () => {
       return { bg: cs.backgroundColor, color: cs.color };
     });
     expect(destructiveStyles.bg).toBe("rgba(0, 0, 0, 0)");
-    // Light Indigo error (#ba1a1a -> rgb(186, 26, 26))
+    // Light theme error (#ba1a1a -> rgb(186, 26, 26))
     expect(destructiveStyles.color).toBe("rgb(186, 26, 26)");
   });
 
-  test("switches to Indigo Dark primary token when theme=dark", async ({
-    page,
-  }) => {
+  test("switches to Dark primary token when theme=dark", async ({ page }) => {
     await page.goto(
-      "/iframe.html?id=components-button--all-variants&globals=theme:dark&viewMode=story",
+      "/iframe.html?id=design-system-inputs-button--all-variants&globals=theme:dark&viewMode=story",
     );
 
     const filledBtn = page.getByRole("button", { name: "filled" });
@@ -52,7 +50,7 @@ test.describe("Button (Storybook Web)", () => {
       (el) => getComputedStyle(el).backgroundColor,
     );
 
-    // Dark Indigo primary (#bac3ff -> rgb(186, 195, 255))
+    // Dark theme primary (#bac3ff -> rgb(186, 195, 255))
     expect(bg).toBe("rgb(186, 195, 255)");
   });
 });

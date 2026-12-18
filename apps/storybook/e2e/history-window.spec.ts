@@ -5,7 +5,7 @@ test.describe("Sidebar & Alarm History (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-navigation-appsidebar--default&viewMode=story",
+      "/iframe.html?id=desktop-navigation-sidebar--default&viewMode=story",
     );
 
     await expect(page.getByTestId("active-section")).toHaveText("alarms");
@@ -55,7 +55,7 @@ test.describe("Sidebar & Alarm History (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-alarmhistory-historywindow--default&viewMode=story",
+      "/iframe.html?id=desktop-history-history-view--default&viewMode=story",
     );
 
     await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
@@ -92,7 +92,7 @@ test.describe("Sidebar & Alarm History (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-alarmhistory-historywindow--empty&viewMode=story",
+      "/iframe.html?id=desktop-history-history-view--empty&viewMode=story",
     );
 
     await expect(page.getByText("No history yet")).toBeVisible();
@@ -106,7 +106,7 @@ test.describe("Sidebar & Alarm History (Storybook Web)", () => {
   }) => {
     await page.setViewportSize({ width: 800, height: 600 });
     await page.goto(
-      "/iframe.html?id=desktop-alarmhistory-historywindow--default&viewMode=story",
+      "/iframe.html?id=desktop-history-history-view--default&viewMode=story",
     );
 
     const filterTrigger = page.getByRole("button", {

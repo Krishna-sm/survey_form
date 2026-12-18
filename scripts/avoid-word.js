@@ -48,16 +48,15 @@ export function loadAvoidRules(glossaryPath = GLOSSARY_PATH) {
   return rules;
 }
 
-function walkComponentFiles(dir, files = []) {
+function walkFiles(dir, files = []) {
   if (!fs.existsSync(dir)) return files;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      walkComponentFiles(fullPath, files);
+      walkFiles(fullPath, files);
     } else if (
-      entry.name.endsWith(".tsx") &&
-      !entry.name.endsWith(".test.tsx") &&
-      !entry.name.endsWith(".stories.tsx")
+      (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.tsx")) ||
+      entry.name.endsWith(".mdx")
     ) {
       files.push(fullPath);
     }
@@ -116,14 +115,55 @@ export function extractVisibleCopy(source) {
   return items;
 }
 
+/** Extract Storybook meta titles and story export names for glossary validation. */
+export function extractStoryCopy(source) {
+  const items = [];
+  for (const match of source.matchAll(/\btitle\s*[:=]\s*"([^"]+)"/g)) {
+    items.push({
+      text: match[1].replace(/[/_-]/g, " "),
+      line: lineNumberAt(source, match.index ?? 0),
+    });
+  }
+  for (const match of source.matchAll(
+    /export\s+const\s+([A-Z][A-Za-z0-9]*)\s*:\s*Story/g,
+  )) {
+    const spaced = match[1].replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+    items.push({
+      text: spaced,
+      line: lineNumberAt(source, match.index ?? 0),
+    });
+  }
+  for (const match of source.matchAll(/^#{1,3}\s+(.+)$/gm)) {
+    items.push({
+      text: match[1],
+      line: lineNumberAt(source, match.index ?? 0),
+    });
+  }
+  return items;
+}
+
 export function checkLabels() {
   const rules = loadAvoidRules();
-  const files = SCAN_ROOTS.flatMap((root) => walkComponentFiles(root));
+  const files = SCAN_ROOTS.flatMap((root) => walkFiles(root));
+  const appComponentsDir = path.join(
+    ROOT_DIR,
+    "apps",
+    "desktop",
+    "src",
+    "components",
+  );
+  files.push(...walkFiles(appComponentsDir));
+  const tokensDir = path.join(ROOT_DIR, "packages", "ui", "src", "tokens");
+  files.push(...walkFiles(tokensDir));
   const violations = [];
 
   for (const filePath of files) {
     const source = fs.readFileSync(filePath, "utf8");
-    const visibleItems = extractVisibleCopy(source);
+    const isStoryOrDocs =
+      filePath.endsWith(".stories.tsx") || filePath.endsWith(".mdx");
+    const visibleItems = isStoryOrDocs
+      ? extractStoryCopy(source)
+      : extractVisibleCopy(source);
 
     for (const item of visibleItems) {
       for (const rule of rules) {

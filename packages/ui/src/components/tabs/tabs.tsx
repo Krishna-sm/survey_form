@@ -74,7 +74,7 @@ function TabsPanel({ className, ...rest }: TabsPanelProps) {
   return <BaseTabs.Panel className={cn("pt-3", className)} {...rest} />;
 }
 
-/** Material 3 Indigo segmented tabs built on Base UI Tabs. */
+/** Material 3 segmented tabs built on Base UI Tabs. */
 export const Tabs = {
   Root: TabsRoot,
   List: TabsList,

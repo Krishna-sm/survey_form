@@ -1,0 +1,32 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as CheckboxStories from "./checkbox.stories";
+
+<Meta of={CheckboxStories} />
+
+# Checkbox
+
+Material 3 selection control built on Base UI `Checkbox` (`Checkbox.Field`, `Checkbox.Root`, `Checkbox.Indicator`, `Checkbox.Label`).
+
+<Canvas
+  of={CheckboxStories.Default}
+  story={{ inline: false, height: "160px" }}
+/>
+
+## Checklist Example
+
+<Canvas
+  of={CheckboxStories.MeetingChecklist}
+  story={{ inline: false, height: "320px" }}
+/>
+
+## Props
+
+| Prop              | Type                         | Default     | Description                        |
+| ----------------- | ---------------------------- | ----------- | ---------------------------------- |
+| `checked`         | `boolean`                    | `undefined` | Controlled checked state           |
+| `defaultChecked`  | `boolean`                    | `false`     | Initial uncontrolled state         |
+| `indeterminate`   | `boolean`                    | `false`     | Displays mixed-selection indicator |
+| `onCheckedChange` | `(checked: boolean) => void` | `undefined` | Callback fired when state changes  |
+| `disabled`        | `boolean`                    | `false`     | Disables checkbox interaction      |
+
+<ArgTypes of={CheckboxStories} />

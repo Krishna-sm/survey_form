@@ -1,0 +1,29 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as ProgressStories from "./progress.stories";
+
+<Meta of={ProgressStories} />
+
+# Progress
+
+Determinate Material 3 progress bar built on Base UI `Progress` (`Progress.Root`, `Progress.Label`, `Progress.Value`, `Progress.Track`, `Progress.Indicator`).
+
+<Canvas
+  of={ProgressStories.InProgress}
+  story={{ inline: false, height: "160px" }}
+/>
+
+<Canvas
+  of={ProgressStories.Complete}
+  story={{ inline: false, height: "160px" }}
+/>
+
+## Props
+
+| Prop        | Type             | Default     | Description                                                |
+| ----------- | ---------------- | ----------- | ---------------------------------------------------------- |
+| `value`     | `number \| null` | Required    | Progress percentage (`0–100`), or `null` for indeterminate |
+| `min`       | `number`         | `0`         | Minimum numeric bound                                      |
+| `max`       | `number`         | `100`       | Maximum numeric bound                                      |
+| `className` | `string`         | `undefined` | Optional container styling                                 |
+
+<ArgTypes of={ProgressStories} />
