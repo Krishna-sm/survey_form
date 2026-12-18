@@ -1,0 +1,405 @@
+use chrono::{Duration, Utc};
+use diesel::prelude::*;
+use diesel::sqlite::SqliteConnection;
+use uuid::Uuid;
+
+use super::models::{
+    AlarmTemplateDto, AlarmTemplateRow, AlarmTodoDto, AlarmTodoInput, CreateAlarmTemplateInput,
+    CreateScheduleResponseInput, CreateSnoozeInput, NewAlarmTemplateRow, NewScheduleResponseRow,
+    NewSnoozeRow, ScheduleResponseDto, ScheduleResponseRow, SnoozeDto, SnoozeRow,
+    UpdateAlarmTemplateInput, UpdateAlarmTemplateRow,
+};
+use super::schema::{alarm_templates, schedule_response, snooze};
+
+fn next_id() -> String {
+    Uuid::new_v4().to_string()
+}
+
+fn now_iso() -> String {
+    Utc::now().to_rfc3339()
+}
+
+fn normalize_todos(inputs: Vec<AlarmTodoInput>) -> Vec<AlarmTodoDto> {
+    inputs
+        .into_iter()
+        .map(|todo| {
+            let id = todo
+                .id
+                .filter(|existing| !existing.trim().is_empty())
+                .unwrap_or_else(next_id);
+            AlarmTodoDto {
+                id,
+                label: todo.label,
+            }
+        })
+        .collect()
+}
+
+/// List all alarm templates ordered newest-updated first.
+pub fn list_alarm_templates(conn: &mut SqliteConnection) -> Result<Vec<AlarmTemplateDto>, String> {
+    let rows = alarm_templates::table
+        .order(alarm_templates::updated_at.desc())
+        .select(AlarmTemplateRow::as_select())
+        .load(conn)
+        .map_err(|err| err.to_string())?;
+
+    rows.into_iter().map(AlarmTemplateDto::try_from).collect()
+}
+
+/// Fetch a single alarm template by ID; returns `Ok(None)` if not found.
+pub fn get_alarm_template(
+    conn: &mut SqliteConnection,
+    template_id: &str,
+) -> Result<Option<AlarmTemplateDto>, String> {
+    let row = alarm_templates::table
+        .find(template_id)
+        .select(AlarmTemplateRow::as_select())
+        .first(conn)
+        .optional()
+        .map_err(|err| err.to_string())?;
+
+    row.map(AlarmTemplateDto::try_from).transpose()
+}
+
+/// Insert a new alarm template with Rust-generated UUIDs for the record and any new todo items.
+pub fn create_alarm_template(
+    conn: &mut SqliteConnection,
+    input: CreateAlarmTemplateInput,
+) -> Result<AlarmTemplateDto, String> {
+    let now = now_iso();
+    let todos = normalize_todos(input.todos.unwrap_or_default());
+    let weekdays = input.weekdays.unwrap_or_default();
+
+    let new_row = NewAlarmTemplateRow {
+        id: next_id(),
+        alarm_time: input.alarm_time,
+        snooze_minutes: input.snooze_minutes,
+        is_enabled: input.is_enabled.unwrap_or(true),
+        weekdays_json: serde_json::to_string(&weekdays).map_err(|e| e.to_string())?,
+        todos_json: serde_json::to_string(&todos).map_err(|e| e.to_string())?,
+        created_at: now.clone(),
+        updated_at: now,
+    };
+
+    let inserted = diesel::insert_into(alarm_templates::table)
+        .values(&new_row)
+        .returning(AlarmTemplateRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    AlarmTemplateDto::try_from(inserted)
+}
+
+/// Update an existing alarm template by ID; new todo items without IDs receive Rust-generated UUIDs.
+pub fn update_alarm_template(
+    conn: &mut SqliteConnection,
+    input: UpdateAlarmTemplateInput,
+) -> Result<AlarmTemplateDto, String> {
+    let todos = normalize_todos(input.todos);
+    let changeset = UpdateAlarmTemplateRow {
+        alarm_time: input.alarm_time,
+        snooze_minutes: input.snooze_minutes,
+        is_enabled: input.is_enabled,
+        weekdays_json: serde_json::to_string(&input.weekdays).map_err(|e| e.to_string())?,
+        todos_json: serde_json::to_string(&todos).map_err(|e| e.to_string())?,
+        updated_at: now_iso(),
+    };
+
+    let updated = diesel::update(alarm_templates::table.find(&input.id))
+        .set(&changeset)
+        .returning(AlarmTemplateRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    AlarmTemplateDto::try_from(updated)
+}
+
+/// Toggle `is_enabled` on an alarm template and refresh `updated_at`.
+pub fn toggle_alarm_template(
+    conn: &mut SqliteConnection,
+    template_id: &str,
+    enabled: bool,
+) -> Result<AlarmTemplateDto, String> {
+    let updated = diesel::update(alarm_templates::table.find(template_id))
+        .set((
+            alarm_templates::is_enabled.eq(enabled),
+            alarm_templates::updated_at.eq(now_iso()),
+        ))
+        .returning(AlarmTemplateRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    AlarmTemplateDto::try_from(updated)
+}
+
+/// Delete an alarm template by ID (cascades to `schedule_response` and `snooze`).
+pub fn delete_alarm_template(
+    conn: &mut SqliteConnection,
+    template_id: &str,
+) -> Result<bool, String> {
+    let deleted = diesel::delete(alarm_templates::table.find(template_id))
+        .execute(conn)
+        .map_err(|err| err.to_string())?;
+    Ok(deleted > 0)
+}
+
+/// Record a schedule response row with a Rust-generated UUID.
+pub fn create_schedule_response(
+    conn: &mut SqliteConnection,
+    input: CreateScheduleResponseInput,
+) -> Result<ScheduleResponseDto, String> {
+    let new_row = NewScheduleResponseRow {
+        id: next_id(),
+        template_id: input.template_id,
+        scheduled_for: input.scheduled_for,
+        checked_items_json: serde_json::to_string(&input.checked_items)
+            .map_err(|e| e.to_string())?,
+        status: input.status.unwrap_or_else(|| "completed".to_string()),
+        completed_at: now_iso(),
+    };
+
+    let inserted = diesel::insert_into(schedule_response::table)
+        .values(&new_row)
+        .returning(ScheduleResponseRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    ScheduleResponseDto::try_from(inserted)
+}
+
+/// List recorded schedule responses, optionally filtered by `template_id`.
+pub fn list_schedule_responses(
+    conn: &mut SqliteConnection,
+    template_id_filter: Option<&str>,
+) -> Result<Vec<ScheduleResponseDto>, String> {
+    let mut query = schedule_response::table.into_boxed();
+    if let Some(tid) = template_id_filter {
+        query = query.filter(schedule_response::template_id.eq(tid));
+    }
+
+    let rows = query
+        .order(schedule_response::completed_at.desc())
+        .select(ScheduleResponseRow::as_select())
+        .load(conn)
+        .map_err(|err| err.to_string())?;
+
+    rows.into_iter()
+        .map(ScheduleResponseDto::try_from)
+        .collect()
+}
+
+/// Create a snooze record with a Rust-generated UUID and computed `snooze_until` timestamp.
+pub fn create_snooze(
+    conn: &mut SqliteConnection,
+    input: CreateSnoozeInput,
+) -> Result<SnoozeDto, String> {
+    let now = Utc::now();
+    let until = now + Duration::minutes(i64::from(input.snooze_minutes));
+
+    let new_row = NewSnoozeRow {
+        id: next_id(),
+        template_id: input.template_id,
+        snooze_minutes: input.snooze_minutes,
+        snooze_until: until.to_rfc3339(),
+        created_at: now.to_rfc3339(),
+        resolved_at: None,
+    };
+
+    let inserted = diesel::insert_into(snooze::table)
+        .values(&new_row)
+        .returning(SnoozeRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    Ok(SnoozeDto::from(inserted))
+}
+
+/// List snooze rows, optionally filtered by `template_id` and `active_only` (`resolved_at IS NULL`).
+pub fn list_snoozes(
+    conn: &mut SqliteConnection,
+    template_id_filter: Option<&str>,
+    active_only: bool,
+) -> Result<Vec<SnoozeDto>, String> {
+    let mut query = snooze::table.into_boxed();
+    if let Some(tid) = template_id_filter {
+        query = query.filter(snooze::template_id.eq(tid));
+    }
+    if active_only {
+        query = query.filter(snooze::resolved_at.is_null());
+    }
+
+    let rows = query
+        .order(snooze::created_at.desc())
+        .select(SnoozeRow::as_select())
+        .load(conn)
+        .map_err(|err| err.to_string())?;
+
+    Ok(rows.into_iter().map(SnoozeDto::from).collect())
+}
+
+/// Mark a snooze record as resolved with the current UTC timestamp.
+pub fn resolve_snooze(conn: &mut SqliteConnection, snooze_id: &str) -> Result<SnoozeDto, String> {
+    let updated = diesel::update(snooze::table.find(snooze_id))
+        .set(snooze::resolved_at.eq(Some(now_iso())))
+        .returning(SnoozeRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    Ok(SnoozeDto::from(updated))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::init_in_memory;
+
+    #[test]
+    fn crud_alarm_template_with_rust_generated_ids() {
+        let mut conn = init_in_memory();
+
+        let created = create_alarm_template(
+            &mut conn,
+            CreateAlarmTemplateInput {
+                alarm_time: "10:45".to_string(),
+                snooze_minutes: 10,
+                is_enabled: Some(true),
+                weekdays: Some(vec!["mon".to_string(), "tue".to_string()]),
+                todos: Some(vec![
+                    AlarmTodoInput {
+                        id: None,
+                        label: "Pitch".to_string(),
+                    },
+                    AlarmTodoInput {
+                        id: Some("   ".to_string()),
+                        label: "Laptop".to_string(),
+                    },
+                ]),
+            },
+        )
+        .expect("create template");
+
+        assert!(Uuid::parse_str(&created.id).is_ok());
+        assert_eq!(created.todos.len(), 2);
+        assert!(Uuid::parse_str(&created.todos[0].id).is_ok());
+        assert!(Uuid::parse_str(&created.todos[1].id).is_ok());
+        assert_eq!(created.weekdays, vec!["mon", "tue"]);
+
+        let fetched = get_alarm_template(&mut conn, &created.id)
+            .expect("get template")
+            .expect("template exists");
+        assert_eq!(fetched.alarm_time, "10:45");
+
+        let toggled = toggle_alarm_template(&mut conn, &created.id, false).expect("toggle");
+        assert!(!toggled.is_enabled);
+
+        let updated = update_alarm_template(
+            &mut conn,
+            UpdateAlarmTemplateInput {
+                id: created.id.clone(),
+                alarm_time: "11:00".to_string(),
+                snooze_minutes: 5,
+                is_enabled: Some(true),
+                weekdays: vec!["fri".to_string()],
+                todos: vec![AlarmTodoInput {
+                    id: Some(created.todos[0].id.clone()),
+                    label: "Pitch deck".to_string(),
+                }],
+            },
+        )
+        .expect("update");
+        assert_eq!(updated.alarm_time, "11:00");
+        assert_eq!(updated.snooze_minutes, 5);
+        assert_eq!(updated.todos[0].id, created.todos[0].id);
+        assert_eq!(updated.todos[0].label, "Pitch deck");
+
+        let listed = list_alarm_templates(&mut conn).expect("list");
+        assert_eq!(listed.len(), 1);
+
+        assert!(delete_alarm_template(&mut conn, &created.id).expect("delete"));
+        assert!(!delete_alarm_template(&mut conn, &created.id).expect("delete missing"));
+        assert!(
+            list_alarm_templates(&mut conn)
+                .expect("list empty")
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn crud_schedule_response_and_snooze_with_fk_cascade() {
+        let mut conn = init_in_memory();
+
+        let template = create_alarm_template(
+            &mut conn,
+            CreateAlarmTemplateInput {
+                alarm_time: "09:30".to_string(),
+                snooze_minutes: 10,
+                is_enabled: None,
+                weekdays: None,
+                todos: None,
+            },
+        )
+        .expect("create template");
+
+        let snooze_record = create_snooze(
+            &mut conn,
+            CreateSnoozeInput {
+                template_id: template.id.clone(),
+                snooze_minutes: 10,
+            },
+        )
+        .expect("create snooze");
+        assert!(Uuid::parse_str(&snooze_record.id).is_ok());
+        assert!(snooze_record.resolved_at.is_none());
+
+        let active = list_snoozes(&mut conn, Some(&template.id), true).expect("list active");
+        assert_eq!(active.len(), 1);
+
+        let resolved = resolve_snooze(&mut conn, &snooze_record.id).expect("resolve snooze");
+        assert!(resolved.resolved_at.is_some());
+        assert!(
+            list_snoozes(&mut conn, Some(&template.id), true)
+                .expect("active empty")
+                .is_empty()
+        );
+        assert_eq!(
+            list_snoozes(&mut conn, Some(&template.id), false)
+                .expect("all snoozes")
+                .len(),
+            1
+        );
+
+        let response = create_schedule_response(
+            &mut conn,
+            CreateScheduleResponseInput {
+                template_id: template.id.clone(),
+                scheduled_for: "2026-12-18T09:30:00Z".to_string(),
+                checked_items: vec![AlarmTodoDto {
+                    id: next_id(),
+                    label: "Pen".to_string(),
+                }],
+                status: None,
+            },
+        )
+        .expect("create response");
+        assert!(Uuid::parse_str(&response.id).is_ok());
+        assert_eq!(response.status, "completed");
+
+        let responses =
+            list_schedule_responses(&mut conn, Some(&template.id)).expect("list responses");
+        assert_eq!(responses.len(), 1);
+        assert_eq!(responses[0].checked_items[0].label, "Pen");
+
+        // Deleting parent template cascades to child schedule_response and snooze rows.
+        assert!(delete_alarm_template(&mut conn, &template.id).expect("cascade delete"));
+        assert!(
+            list_schedule_responses(&mut conn, None)
+                .expect("responses cascaded")
+                .is_empty()
+        );
+        assert!(
+            list_snoozes(&mut conn, None, false)
+                .expect("snoozes cascaded")
+                .is_empty()
+        );
+    }
+}

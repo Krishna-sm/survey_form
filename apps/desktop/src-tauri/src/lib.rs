@@ -1,7 +1,12 @@
-use std::sync::Arc;
+mod commands;
+mod db;
+
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use tauri::menu::{Menu, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+
+use db::{DbState, init_connection};
 
 struct AlarmPopupLock(Arc<AtomicBool>);
 
@@ -98,12 +103,33 @@ fn build_app_menu<R: tauri::Runtime>(handle: &AppHandle<R>) -> tauri::Result<Men
 pub fn run() {
     tauri::Builder::default()
         .manage(AlarmPopupLock(Arc::new(AtomicBool::new(false))))
+        .setup(|app| {
+            let data_dir = app
+                .path()
+                .app_data_dir()
+                .map_err(|err| Box::new(err) as Box<dyn std::error::Error>)?;
+            let db_path = data_dir.join("daily_survey.db");
+            let conn = init_connection(&db_path)?;
+            app.manage(DbState(Mutex::new(conn)));
+            Ok(())
+        })
         .menu(build_app_menu)
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             greet,
             open_alarm_popup,
-            dismiss_alarm_popup
+            dismiss_alarm_popup,
+            commands::list_alarm_templates,
+            commands::get_alarm_template,
+            commands::create_alarm_template,
+            commands::update_alarm_template,
+            commands::toggle_alarm_template,
+            commands::delete_alarm_template,
+            commands::create_schedule_response,
+            commands::list_schedule_responses,
+            commands::create_snooze,
+            commands::list_snoozes,
+            commands::resolve_snooze
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
