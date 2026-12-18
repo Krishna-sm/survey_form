@@ -4,12 +4,15 @@ use diesel::sqlite::SqliteConnection;
 use uuid::Uuid;
 
 use super::models::{
-    AlarmTemplateDto, AlarmTemplateRow, AlarmTodoDto, AlarmTodoInput, CreateAlarmTemplateInput,
-    CreateScheduleResponseInput, CreateSnoozeInput, HistoryEntryDto, NewAlarmTemplateRow,
-    NewScheduleResponseRow, NewSnoozeRow, ScheduleResponseDto, ScheduleResponseRow, SnoozeDto,
-    SnoozeRow, UpdateAlarmTemplateInput, UpdateAlarmTemplateRow,
+    AlarmTemplateDto, AlarmTemplateRow, AlarmTodoDto, AlarmTodoInput, AppSettingsDto,
+    AppSettingsRow, CreateAlarmTemplateInput, CreateScheduleResponseInput, CreateSnoozeInput,
+    HistoryEntryDto, NewAlarmTemplateRow, NewScheduleResponseRow, NewSnoozeRow,
+    ScheduleResponseDto, ScheduleResponseRow, SnoozeDto, SnoozeRow, UpdateAlarmTemplateInput,
+    UpdateAlarmTemplateRow, UpdateAppSettingsInput, UpsertAppSettingsRow,
 };
-use super::schema::{alarm_templates, schedule_response, snooze};
+use super::schema::{alarm_templates, app_settings, schedule_response, snooze};
+
+const DEFAULT_SETTINGS_ID: &str = "default";
 
 fn next_id() -> String {
     Uuid::new_v4().to_string()
@@ -360,6 +363,89 @@ pub fn resolve_active_snoozes_for_template(
     .map_err(|err| err.to_string())
 }
 
+/// Fetch singleton application settings, seeding the `'default'` row if absent.
+pub fn get_app_settings(conn: &mut SqliteConnection) -> Result<AppSettingsDto, String> {
+    let existing = app_settings::table
+        .find(DEFAULT_SETTINGS_ID)
+        .select(AppSettingsRow::as_select())
+        .first(conn)
+        .optional()
+        .map_err(|err| err.to_string())?;
+
+    if let Some(row) = existing {
+        return AppSettingsDto::try_from(row);
+    }
+
+    let initial = UpsertAppSettingsRow {
+        id: DEFAULT_SETTINGS_ID.to_string(),
+        theme: "system".to_string(),
+        notifications_enabled: true,
+        default_snooze_minutes: None,
+        default_notes_json: "[]".to_string(),
+        updated_at: now_iso(),
+    };
+
+    let inserted = diesel::insert_into(app_settings::table)
+        .values(&initial)
+        .returning(AppSettingsRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    AppSettingsDto::try_from(inserted)
+}
+
+/// Validate and persist singleton application settings, assigning Rust UUIDs to new default notes.
+pub fn update_app_settings(
+    conn: &mut SqliteConnection,
+    input: UpdateAppSettingsInput,
+) -> Result<AppSettingsDto, String> {
+    if !matches!(input.theme.as_str(), "system" | "light" | "dark") {
+        return Err(format!("Invalid appearance theme: {}", input.theme));
+    }
+    if let Some(mins) = input.default_snooze_minutes {
+        if !matches!(mins, 5 | 10 | 15) {
+            return Err(format!("Invalid default snooze duration: {mins}"));
+        }
+    }
+
+    let sanitized_notes: Vec<AlarmTodoInput> = input
+        .default_notes
+        .into_iter()
+        .filter_map(|item| {
+            let trimmed = item.label.trim().to_string();
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(AlarmTodoInput {
+                    id: item.id,
+                    label: trimmed,
+                })
+            }
+        })
+        .collect();
+    let default_notes = normalize_todos(sanitized_notes);
+
+    let record = UpsertAppSettingsRow {
+        id: DEFAULT_SETTINGS_ID.to_string(),
+        theme: input.theme,
+        notifications_enabled: input.notifications_enabled,
+        default_snooze_minutes: input.default_snooze_minutes,
+        default_notes_json: serde_json::to_string(&default_notes).map_err(|e| e.to_string())?,
+        updated_at: now_iso(),
+    };
+
+    let saved = diesel::insert_into(app_settings::table)
+        .values(&record)
+        .on_conflict(app_settings::id)
+        .do_update()
+        .set(&record)
+        .returning(AppSettingsRow::as_returning())
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+
+    AppSettingsDto::try_from(saved)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -528,6 +614,62 @@ mod tests {
             list_snoozes(&mut conn, None, false)
                 .expect("snoozes cascaded")
                 .is_empty()
+        );
+    }
+
+    #[test]
+    fn crud_app_settings_defaults_and_updates() {
+        let mut conn = init_in_memory();
+
+        let defaults = get_app_settings(&mut conn).expect("get default settings");
+        assert_eq!(defaults.theme, "system");
+        assert!(defaults.notifications_enabled);
+        assert_eq!(defaults.default_snooze_minutes, None);
+        assert!(defaults.default_notes.is_empty());
+
+        let updated = update_app_settings(
+            &mut conn,
+            UpdateAppSettingsInput {
+                theme: "dark".to_string(),
+                notifications_enabled: false,
+                default_snooze_minutes: Some(10),
+                default_notes: vec![
+                    AlarmTodoInput {
+                        id: None,
+                        label: "  Notebook  ".to_string(),
+                    },
+                    AlarmTodoInput {
+                        id: Some("   ".to_string()),
+                        label: "   ".to_string(),
+                    },
+                ],
+            },
+        )
+        .expect("update settings");
+        assert_eq!(updated.theme, "dark");
+        assert!(!updated.notifications_enabled);
+        assert_eq!(updated.default_snooze_minutes, Some(10));
+        assert_eq!(updated.default_notes.len(), 1);
+        assert_eq!(updated.default_notes[0].label, "Notebook");
+        assert!(Uuid::parse_str(&updated.default_notes[0].id).is_ok());
+
+        let reloaded = get_app_settings(&mut conn).expect("reload settings");
+        assert_eq!(reloaded.theme, "dark");
+        assert!(!reloaded.notifications_enabled);
+        assert_eq!(reloaded.default_snooze_minutes, Some(10));
+        assert_eq!(reloaded.default_notes[0].id, updated.default_notes[0].id);
+
+        assert!(
+            update_app_settings(
+                &mut conn,
+                UpdateAppSettingsInput {
+                    theme: "invalid".to_string(),
+                    notifications_enabled: true,
+                    default_snooze_minutes: None,
+                    default_notes: vec![],
+                },
+            )
+            .is_err()
         );
     }
 }

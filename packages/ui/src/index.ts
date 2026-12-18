@@ -8,5 +8,7 @@ export * from "./components/radio/radio";
 export * from "./components/card/card";
 export * from "./components/tooltip/tooltip";
 export * from "./components/switch/switch";
+export * from "./components/select/select";
+export * from "./components/tabs/tabs";
 export * from "./components/slide-to-complete/slide-to-complete";
 export * from "./components/time-picker/time-picker";

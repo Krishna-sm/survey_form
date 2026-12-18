@@ -1,7 +1,7 @@
 use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use super::schema::{alarm_templates, schedule_response, snooze};
+use super::schema::{alarm_templates, app_settings, schedule_response, snooze};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -220,6 +220,64 @@ impl TryFrom<ScheduleResponseRow> for ScheduleResponseDto {
             checked_items,
             status: row.status,
             completed_at: row.completed_at,
+        })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppSettingsDto {
+    pub theme: String,
+    pub notifications_enabled: bool,
+    pub default_snooze_minutes: Option<i32>,
+    pub default_notes: Vec<AlarmTodoDto>,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAppSettingsInput {
+    pub theme: String,
+    pub notifications_enabled: bool,
+    pub default_snooze_minutes: Option<i32>,
+    pub default_notes: Vec<AlarmTodoInput>,
+}
+
+#[derive(Debug, Queryable, Selectable)]
+#[diesel(table_name = app_settings)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct AppSettingsRow {
+    pub theme: String,
+    pub notifications_enabled: bool,
+    pub default_snooze_minutes: Option<i32>,
+    pub default_notes_json: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Insertable, AsChangeset)]
+#[diesel(table_name = app_settings)]
+#[diesel(treat_none_as_null = true)]
+pub struct UpsertAppSettingsRow {
+    pub id: String,
+    pub theme: String,
+    pub notifications_enabled: bool,
+    pub default_snooze_minutes: Option<i32>,
+    pub default_notes_json: String,
+    pub updated_at: String,
+}
+
+impl TryFrom<AppSettingsRow> for AppSettingsDto {
+    type Error = String;
+
+    fn try_from(row: AppSettingsRow) -> Result<Self, Self::Error> {
+        let default_notes: Vec<AlarmTodoDto> =
+            serde_json::from_str(&row.default_notes_json).map_err(|e| e.to_string())?;
+        Ok(Self {
+            theme: row.theme,
+            notifications_enabled: row.notifications_enabled,
+            default_snooze_minutes: row.default_snooze_minutes,
+            default_notes,
+            updated_at: row.updated_at,
         })
     }
 }

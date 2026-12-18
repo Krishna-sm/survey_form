@@ -127,4 +127,40 @@ describe("AlarmEditorDialog", () => {
       }),
     );
   });
+
+  it("pre-fills default snooze time and default notes for a new alarm", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    render(
+      <AlarmEditorDialog
+        open
+        initialTemplate={null}
+        defaultSnoozeMinutes={15}
+        defaultNotes={[{ id: "def-1", label: "Notebook" }]}
+        onClose={() => {}}
+        onSave={onSave}
+      />,
+    );
+
+    expect(screen.getByRole("radio", { name: "15 min" })).toBeChecked();
+    expect(screen.getByText("Notebook")).toBeInTheDocument();
+
+    const saveButton = screen.getByRole("button", { name: "Save" });
+    expect(saveButton).toBeEnabled();
+    await user.click(saveButton);
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        snoozeMinutes: 15,
+        todos: [
+          expect.objectContaining({
+            label: "Notebook",
+          }),
+        ],
+      }),
+    );
+    const savedCall = onSave.mock.calls[0]?.[0];
+    expect(savedCall.todos[0]?.id).not.toBe("def-1");
+  });
 });

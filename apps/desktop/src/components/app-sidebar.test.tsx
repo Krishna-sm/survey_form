@@ -36,5 +36,9 @@ describe("AppSidebar", () => {
     expect(screen.getByText("Daily Survey")).toBeInTheDocument();
     expect(screen.getByText("Alarms")).toBeInTheDocument();
     expect(screen.getByText("History")).toBeInTheDocument();
+    expect(screen.getByText("Settings")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Settings" }));
+    expect(onSelectSection).toHaveBeenCalledWith("settings");
   });
 });

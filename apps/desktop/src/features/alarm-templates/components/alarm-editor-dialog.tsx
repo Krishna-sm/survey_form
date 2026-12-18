@@ -3,6 +3,7 @@ import { type Weekday, getCurrentTime } from "@survey-form/lib/date";
 import { Button, Icon, Radio, TimePicker, Typography } from "@survey-form/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { createId } from "../../../utils/id";
+import type { SnoozeOption } from "../../alarm-settings/types/alarm-settings";
 import {
   type AlarmTemplateDraft,
   type AlarmTemplateItem,
@@ -14,16 +15,21 @@ import { ScheduleField } from "./schedule-field";
 export interface AlarmEditorDialogProps {
   open: boolean;
   initialTemplate: AlarmTemplateItem | null;
+  defaultSnoozeMinutes?: SnoozeOption | null;
+  defaultNotes?: AlarmTodo[];
   onClose: () => void;
   onSave: (draft: AlarmTemplateDraft) => void;
   onDelete?: (id: string) => void;
 }
 
 const SNOOZE_OPTIONS = [5, 10, 15] as const;
+const EMPTY_NOTES: AlarmTodo[] = [];
 
 export function AlarmEditorDialog({
   open,
   initialTemplate,
+  defaultSnoozeMinutes = null,
+  defaultNotes = EMPTY_NOTES,
   onClose,
   onSave,
   onDelete,
@@ -39,11 +45,17 @@ export function AlarmEditorDialog({
   useEffect(() => {
     if (!open) return;
     setAlarmTime(initialTemplate?.alarmTime ?? getCurrentTime());
-    setSnoozeMinutes(initialTemplate?.snoozeMinutes ?? null);
+    setSnoozeMinutes(
+      initialTemplate ? initialTemplate.snoozeMinutes : defaultSnoozeMinutes,
+    );
     setWeekdays(initialTemplate?.weekdays ?? [...DEFAULT_REPEAT_DAYS]);
-    setTodos(initialTemplate?.todos ?? []);
+    setTodos(
+      initialTemplate
+        ? initialTemplate.todos
+        : defaultNotes.map((item) => ({ id: createId(), label: item.label })),
+    );
     setNewTodoLabel("");
-  }, [initialTemplate, open]);
+  }, [defaultNotes, defaultSnoozeMinutes, initialTemplate, open]);
 
   const addTodo = () => {
     const trimmed = newTodoLabel.trim();
