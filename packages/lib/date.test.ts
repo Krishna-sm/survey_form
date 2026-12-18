@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   DATE_PATTERNS,
+  extractDateIso,
   formatAlarmSchedule,
   formatDate,
   formatDateInput,
+  formatIsoTimestamp,
   formatTimeParts,
+  getCalendarMonthDays,
   getCurrentTime,
+  getMonthAnchorIso,
   normalizeWeekdays,
   parseDate,
   parseTimeParts,
+  shiftMonthIso,
 } from "./date";
 
 describe("packages/lib/date", () => {
@@ -91,5 +96,25 @@ describe("packages/lib/date", () => {
       formatAlarmSchedule(["sun", "mon", "tue", "wed", "thu", "fri", "sat"]),
     ).toBe("Every day");
     expect(formatAlarmSchedule(["mon", "wed"])).toBe("Mon, Wed");
+  });
+
+  it("builds calendar grids and formats ISO date/time timestamps", () => {
+    expect(getMonthAnchorIso("2026-12-18")).toBe("2026-12-01");
+    expect(shiftMonthIso("2026-12-01", 1)).toBe("2027-01-01");
+    expect(shiftMonthIso("2026-01-01", -1)).toBe("2025-12-01");
+
+    const grid = getCalendarMonthDays("2026-12-01");
+    expect(grid.length % 7).toBe(0);
+    expect(grid.some((d) => d.iso === "2026-12-18" && d.inCurrentMonth)).toBe(
+      true,
+    );
+
+    expect(extractDateIso("2026-12-18T10:45")).toBe("2026-12-18");
+    expect(formatIsoTimestamp("2026-12-18T10:45", DATE_PATTERNS.TIME_12H)).toBe(
+      "10:45 AM",
+    );
+    expect(
+      formatIsoTimestamp("2026-12-18", DATE_PATTERNS.DISPLAY_WEEKDAY_DATE),
+    ).toBe("Friday, Dec 18, 2026");
   });
 });

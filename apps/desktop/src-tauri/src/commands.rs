@@ -3,7 +3,7 @@ use tauri::State;
 use crate::db::DbState;
 use crate::db::models::{
     AlarmTemplateDto, CreateAlarmTemplateInput, CreateScheduleResponseInput, CreateSnoozeInput,
-    ScheduleResponseDto, SnoozeDto, UpdateAlarmTemplateInput,
+    HistoryEntryDto, ScheduleResponseDto, SnoozeDto, UpdateAlarmTemplateInput,
 };
 use crate::db::repository;
 
@@ -84,6 +84,16 @@ pub fn list_schedule_responses(
 ) -> Result<Vec<ScheduleResponseDto>, String> {
     with_conn(&state, |conn| {
         repository::list_schedule_responses(conn, template_id.as_deref())
+    })
+}
+
+#[tauri::command]
+pub fn list_history_entries(
+    state: State<'_, DbState>,
+    template_id: Option<String>,
+) -> Result<Vec<HistoryEntryDto>, String> {
+    with_conn(&state, |conn| {
+        repository::list_history_entries(conn, template_id.as_deref())
     })
 }
 
