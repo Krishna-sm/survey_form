@@ -25,6 +25,7 @@ Application preferences screen for **Appearance**, **Notification**, **Default S
 | ----------------------- | ----------------------------------------- | ----------- | -------------------------------------------------- |
 | `initialSettings`       | `AppSettings`                             | `undefined` | Optional initial preferences for stories and tests |
 | `settings`              | `AppSettings`                             | `undefined` | Controlled preferences object                      |
+| `appVersion`            | `string`                                  | Runtime     | Overrides the version label shown in the footer    |
 | `onThemeChange`         | `(mode: AppearanceMode) => void`          | `undefined` | Updates `"system" \| "light" \| "dark"` theme      |
 | `onNotificationsChange` | `(enabled: boolean) => void`              | `undefined` | Toggles system alarm and snooze notifications      |
 | `onDefaultSnoozeChange` | `(minutes: SnoozeOption \| null) => void` | `undefined` | Sets default snooze duration for new alarms        |

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { APP_SEMVER } from "../../../utils/app-metadata";
 import {
   DEFAULT_TERMS_TEXT,
   DEFAULT_WEB_INSTALL_PATH,
@@ -42,7 +43,7 @@ export function useInstaller(options: UseInstallerOptions = {}) {
   const [installLocation, setInstallLocation] = useState(
     options.initialLocation ?? DEFAULT_WEB_INSTALL_PATH,
   );
-  const [appVersion, setAppVersion] = useState("0.1.0");
+  const [appVersion, setAppVersion] = useState(APP_SEMVER);
   const [termsText, setTermsText] = useState(DEFAULT_TERMS_TEXT);
   const [validation, setValidation] = useState<InstallLocationValidation>({
     valid: true,
