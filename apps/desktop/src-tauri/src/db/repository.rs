@@ -1,4 +1,4 @@
-use chrono::{Duration, Utc};
+use chrono::{DateTime, Duration, Utc};
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 use uuid::Uuid;
@@ -248,6 +248,74 @@ pub fn resolve_snooze(conn: &mut SqliteConnection, snooze_id: &str) -> Result<Sn
     Ok(SnoozeDto::from(updated))
 }
 
+/// Return true if a completion response already exists for `(template_id, scheduled_for)`.
+pub fn has_schedule_response(
+    conn: &mut SqliteConnection,
+    template_id: &str,
+    scheduled_for: &str,
+) -> Result<bool, String> {
+    let count: i64 = schedule_response::table
+        .filter(schedule_response::template_id.eq(template_id))
+        .filter(schedule_response::scheduled_for.eq(scheduled_for))
+        .count()
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+    Ok(count > 0)
+}
+
+/// Return true if any unresolved snooze row exists for `template_id`.
+pub fn has_unresolved_snooze(
+    conn: &mut SqliteConnection,
+    template_id: &str,
+) -> Result<bool, String> {
+    let count: i64 = snooze::table
+        .filter(snooze::template_id.eq(template_id))
+        .filter(snooze::resolved_at.is_null())
+        .count()
+        .get_result(conn)
+        .map_err(|err| err.to_string())?;
+    Ok(count > 0)
+}
+
+/// List unresolved snooze rows whose `snooze_until <= now_utc`, oldest due first.
+pub fn list_due_unresolved_snoozes(
+    conn: &mut SqliteConnection,
+    now_utc: DateTime<Utc>,
+) -> Result<Vec<SnoozeDto>, String> {
+    let rows = snooze::table
+        .filter(snooze::resolved_at.is_null())
+        .order(snooze::snooze_until.asc())
+        .select(SnoozeRow::as_select())
+        .load(conn)
+        .map_err(|err| err.to_string())?;
+
+    let mut due = Vec::new();
+    for row in rows {
+        let parsed = DateTime::parse_from_rfc3339(&row.snooze_until)
+            .map(|dt| dt.with_timezone(&Utc))
+            .map_err(|err| err.to_string())?;
+        if parsed <= now_utc {
+            due.push(SnoozeDto::from(row));
+        }
+    }
+    Ok(due)
+}
+
+/// Resolve all open snooze records for a template (used on complete or re-snooze).
+pub fn resolve_active_snoozes_for_template(
+    conn: &mut SqliteConnection,
+    template_id: &str,
+) -> Result<usize, String> {
+    diesel::update(
+        snooze::table
+            .filter(snooze::template_id.eq(template_id))
+            .filter(snooze::resolved_at.is_null()),
+    )
+    .set(snooze::resolved_at.eq(Some(now_iso())))
+    .execute(conn)
+    .map_err(|err| err.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -353,12 +421,15 @@ mod tests {
 
         let active = list_snoozes(&mut conn, Some(&template.id), true).expect("list active");
         assert_eq!(active.len(), 1);
+        assert!(has_unresolved_snooze(&mut conn, &template.id).expect("unresolved"));
 
-        let resolved = resolve_snooze(&mut conn, &snooze_record.id).expect("resolve snooze");
-        assert!(resolved.resolved_at.is_some());
+        let resolved_count = resolve_active_snoozes_for_template(&mut conn, &template.id)
+            .expect("resolve active snoozes");
+        assert_eq!(resolved_count, 1);
+        assert!(!has_unresolved_snooze(&mut conn, &template.id).expect("no active snooze"));
         assert!(
-            list_snoozes(&mut conn, Some(&template.id), true)
-                .expect("active empty")
+            list_due_unresolved_snoozes(&mut conn, Utc::now() + Duration::hours(1))
+                .expect("due snoozes empty")
                 .is_empty()
         );
         assert_eq!(
@@ -372,7 +443,7 @@ mod tests {
             &mut conn,
             CreateScheduleResponseInput {
                 template_id: template.id.clone(),
-                scheduled_for: "2026-12-18T09:30:00Z".to_string(),
+                scheduled_for: "2026-12-18T09:30".to_string(),
                 checked_items: vec![AlarmTodoDto {
                     id: next_id(),
                     label: "Pen".to_string(),
@@ -383,6 +454,14 @@ mod tests {
         .expect("create response");
         assert!(Uuid::parse_str(&response.id).is_ok());
         assert_eq!(response.status, "completed");
+        assert!(
+            has_schedule_response(&mut conn, &template.id, "2026-12-18T09:30")
+                .expect("has response")
+        );
+        assert!(
+            !has_schedule_response(&mut conn, &template.id, "2026-12-19T09:30")
+                .expect("no response for next day")
+        );
 
         let responses =
             list_schedule_responses(&mut conn, Some(&template.id)).expect("list responses");

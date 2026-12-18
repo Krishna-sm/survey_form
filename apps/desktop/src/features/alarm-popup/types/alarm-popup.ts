@@ -7,4 +7,5 @@ export interface AlarmPopupPayload {
   timeLabel: string;
   snoozeMinutes: number;
   todos: AlarmTodo[];
+  scheduledFor?: string;
 }

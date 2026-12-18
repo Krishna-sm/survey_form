@@ -1,10 +1,16 @@
 import { normalizeWeekdays } from "@survey-form/lib/date";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createId } from "../../../utils/id";
 import {
+  createAlarmTemplateRecord,
+  deleteAlarmTemplateRecord,
+  fetchAlarmTemplates,
+  isTauriRuntime,
   loadAlarmTemplates,
   openAlarmPopupWindow,
   saveAlarmTemplates,
+  toggleAlarmTemplateRecord,
+  updateAlarmTemplateRecord,
 } from "../api/alarm-templates-api";
 import type {
   AlarmTemplateDraft,
@@ -12,25 +18,50 @@ import type {
 } from "../types/alarm-template";
 
 export function useAlarmTemplates(initialTemplates?: AlarmTemplateItem[]) {
+  const isControlledFixtures = initialTemplates !== undefined;
   const [templates, setTemplates] = useState<AlarmTemplateItem[]>(
-    () => initialTemplates ?? loadAlarmTemplates(),
+    () => initialTemplates ?? (isTauriRuntime() ? [] : loadAlarmTemplates()),
   );
   const [editingTemplate, setEditingTemplate] =
     useState<AlarmTemplateItem | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
-  const commit = useCallback((next: AlarmTemplateItem[]) => {
+  useEffect(() => {
+    if (isControlledFixtures || !isTauriRuntime()) return;
+    let active = true;
+    void fetchAlarmTemplates().then((loaded) => {
+      if (active) setTemplates(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isControlledFixtures]);
+
+  const commitLocal = useCallback((next: AlarmTemplateItem[]) => {
     setTemplates(next);
     saveAlarmTemplates(next);
   }, []);
 
   const toggleTemplate = useCallback(
     (id: string, isEnabled: boolean) => {
-      commit(
+      if (!isControlledFixtures && isTauriRuntime()) {
+        setTemplates((prev) =>
+          prev.map((tpl) => (tpl.id === id ? { ...tpl, isEnabled } : tpl)),
+        );
+        void toggleAlarmTemplateRecord(id, isEnabled).then((updated) => {
+          if (!updated) return;
+          setTemplates((prev) =>
+            prev.map((tpl) => (tpl.id === id ? updated : tpl)),
+          );
+        });
+        return;
+      }
+
+      commitLocal(
         templates.map((tpl) => (tpl.id === id ? { ...tpl, isEnabled } : tpl)),
       );
     },
-    [commit, templates],
+    [commitLocal, isControlledFixtures, templates],
   );
 
   const openNewEditor = useCallback(() => {
@@ -52,8 +83,24 @@ export function useAlarmTemplates(initialTemplates?: AlarmTemplateItem[]) {
     (draft: AlarmTemplateDraft) => {
       const weekdays = normalizeWeekdays(draft.weekdays ?? []);
 
+      if (!isControlledFixtures && isTauriRuntime()) {
+        const operation = draft.id
+          ? updateAlarmTemplateRecord({ ...draft, id: draft.id, weekdays })
+          : createAlarmTemplateRecord({ ...draft, weekdays });
+
+        void operation.then((saved) => {
+          setTemplates((prev) =>
+            draft.id
+              ? prev.map((tpl) => (tpl.id === saved.id ? saved : tpl))
+              : [saved, ...prev],
+          );
+          closeEditor();
+        });
+        return;
+      }
+
       if (draft.id) {
-        commit(
+        commitLocal(
           templates.map((tpl) =>
             tpl.id === draft.id
               ? {
@@ -75,19 +122,27 @@ export function useAlarmTemplates(initialTemplates?: AlarmTemplateItem[]) {
           weekdays,
           todos: draft.todos,
         };
-        commit([created, ...templates]);
+        commitLocal([created, ...templates]);
       }
       closeEditor();
     },
-    [closeEditor, commit, templates],
+    [closeEditor, commitLocal, isControlledFixtures, templates],
   );
 
   const deleteTemplate = useCallback(
     (id: string) => {
-      commit(templates.filter((tpl) => tpl.id !== id));
+      if (!isControlledFixtures && isTauriRuntime()) {
+        void deleteAlarmTemplateRecord(id).then(() => {
+          setTemplates((prev) => prev.filter((tpl) => tpl.id !== id));
+          closeEditor();
+        });
+        return;
+      }
+
+      commitLocal(templates.filter((tpl) => tpl.id !== id));
       closeEditor();
     },
-    [closeEditor, commit, templates],
+    [closeEditor, commitLocal, isControlledFixtures, templates],
   );
 
   const triggerPopup = useCallback((template: AlarmTemplateItem) => {

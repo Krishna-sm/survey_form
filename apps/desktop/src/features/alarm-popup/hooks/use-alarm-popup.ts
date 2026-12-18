@@ -25,15 +25,29 @@ export function useAlarmPopup(
 
   const snooze = useCallback(async () => {
     setDismissedAction("snooze");
-    await dismissAlarmPopup("snooze", payload.templateId);
+    await dismissAlarmPopup("snooze", payload.templateId, {
+      scheduledFor: payload.scheduledFor,
+    });
     onDismissed?.("snooze", checkedIds);
-  }, [checkedIds, onDismissed, payload.templateId]);
+  }, [checkedIds, onDismissed, payload.scheduledFor, payload.templateId]);
 
   const complete = useCallback(async () => {
     setDismissedAction("complete");
-    await dismissAlarmPopup("complete", payload.templateId);
+    const checkedItems = payload.todos.filter((todo) =>
+      checkedIds.includes(todo.id),
+    );
+    await dismissAlarmPopup("complete", payload.templateId, {
+      scheduledFor: payload.scheduledFor,
+      checkedItems,
+    });
     onDismissed?.("complete", checkedIds);
-  }, [checkedIds, onDismissed, payload.templateId]);
+  }, [
+    checkedIds,
+    onDismissed,
+    payload.scheduledFor,
+    payload.templateId,
+    payload.todos,
+  ]);
 
   return {
     checkedIds,
