@@ -2,3 +2,18 @@
 @import "../../../packages/ui/src/tokens/tokens.css";
 @source "../../../packages/ui/src";
 @source "../../../apps/desktop/src";
+
+/* Unlayered overrides ensure Storybook's built-in canvas/docs styles respect the active theme tokens. */
+html,
+body,
+.sb-show-main,
+.sbdocs.sbdocs-wrapper {
+  background-color: var(--md-sys-color-surface) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+.sbdocs .docs-story,
+.sbdocs .sbdocs-preview {
+  background-color: var(--md-sys-color-surface-container-low) !important;
+  border-color: var(--md-sys-color-outline-variant) !important;
+}

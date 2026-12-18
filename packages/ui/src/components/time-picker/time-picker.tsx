@@ -413,7 +413,7 @@ function TimePickerDial({ className }: { className?: string }) {
         className="pointer-events-none absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary"
       />
 
-      {/* Rotating Indigo hand + active circle (visible once a time is selected or dragging) */}
+      {/* Rotating clock hand + active circle (visible once a time is selected or dragging) */}
       {parsed || dragging ? (
         <div
           aria-hidden="true"

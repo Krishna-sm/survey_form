@@ -2,10 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AlarmPopupWindow } from "./alarm-popup-window";
 
 const meta: Meta<typeof AlarmPopupWindow> = {
-  title: "Desktop/AlarmPopup/AlarmPopupWindow",
+  title: "Desktop/Alarms/Alert Window",
   component: AlarmPopupWindow,
   parameters: {
     layout: "fullscreen",
+    docs: {
+      story: {
+        iframeHeight: "480px",
+      },
+    },
   },
 };
 
@@ -30,7 +35,7 @@ export const Default: Story = {
   ),
 };
 
-export const EmptyTodos: Story = {
+export const EmptyChecklist: Story = {
   render: () => (
     <AlarmPopupWindow
       payload={{

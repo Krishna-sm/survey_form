@@ -29,7 +29,7 @@ export interface AppSidebarProps {
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-/** Material 3 Indigo navigation sidebar: hover brand icon to collapse/expand, with icon tooltips when collapsed. */
+/** Material 3 navigation sidebar: hover brand icon to collapse/expand, with icon tooltips when collapsed. */
 export function AppSidebar({
   activeSection,
   onSelectSection,

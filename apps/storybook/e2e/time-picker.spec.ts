@@ -5,7 +5,7 @@ test.describe("TimePicker (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=components-timepicker--popover&viewMode=story",
+      "/iframe.html?id=design-system-inputs-time-picker--popover&viewMode=story",
     );
 
     const trigger = page.getByRole("button", { name: "Alarm Time" });
@@ -33,7 +33,7 @@ test.describe("TimePicker (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=components-timepicker--inline-dial&viewMode=story",
+      "/iframe.html?id=design-system-inputs-time-picker--inline-dial&viewMode=story",
     );
 
     const dial = page.getByRole("group", { name: "Hour clock dial" });

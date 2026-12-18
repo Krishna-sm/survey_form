@@ -1,0 +1,30 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as TypographyStories from "./typography.stories";
+
+<Meta of={TypographyStories} />
+
+# Typography
+
+Material 3 type scale and semantic tone component.
+
+<Canvas
+  of={TypographyStories.Default}
+  story={{ inline: false, height: "160px" }}
+/>
+
+## Full Scale
+
+<Canvas
+  of={TypographyStories.TypeScale}
+  story={{ inline: false, height: "420px" }}
+/>
+
+## Props
+
+| Prop      | Type                                                                                                                                                                        | Default                      | Description                |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------- |
+| `variant` | `"display-sm" \| "headline-lg" \| "headline-md" \| "title-lg" \| "title-md" \| "title-sm" \| "body-lg" \| "body-md" \| "body-sm" \| "label-lg" \| "label-md" \| "label-sm"` | `"body-md"`                  | Typography scale role      |
+| `tone`    | `"default" \| "muted" \| "primary" \| "on-primary" \| "error"`                                                                                                              | `"default"`                  | Semantic color role        |
+| `as`      | `ElementType`                                                                                                                                                               | Semantic element per variant | Custom underlying HTML tag |
+
+<ArgTypes of={TypographyStories} />

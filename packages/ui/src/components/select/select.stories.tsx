@@ -3,8 +3,15 @@ import { useState } from "react";
 import { Select } from "./select";
 
 const meta: Meta<typeof Select.Root> = {
-  title: "UI/Select",
+  title: "Design System/Inputs/Select",
   component: Select.Root,
+  parameters: {
+    docs: {
+      story: {
+        iframeHeight: "280px",
+      },
+    },
+  },
 };
 
 export default meta;

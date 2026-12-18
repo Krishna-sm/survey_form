@@ -1,0 +1,21 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as SwitchStories from "./switch.stories";
+
+<Meta of={SwitchStories} />
+
+# Switch
+
+Material 3 toggle switch built on Base UI `Switch` (`Switch.Root`, `Switch.Thumb`).
+
+<Canvas of={SwitchStories.States} story={{ inline: false, height: "240px" }} />
+
+## Props
+
+| Prop              | Type                         | Default     | Description                 |
+| ----------------- | ---------------------------- | ----------- | --------------------------- |
+| `checked`         | `boolean`                    | `undefined` | Controlled checked state    |
+| `defaultChecked`  | `boolean`                    | `false`     | Initial uncontrolled state  |
+| `onCheckedChange` | `(checked: boolean) => void` | `undefined` | Called on toggle            |
+| `disabled`        | `boolean`                    | `false`     | Disables switch interaction |
+
+<ArgTypes of={SwitchStories} />

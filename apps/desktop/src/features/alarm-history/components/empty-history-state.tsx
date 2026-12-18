@@ -5,7 +5,7 @@ export interface EmptyHistoryStateProps {
   onClearFilter?: () => void;
 }
 
-/** Material 3 Indigo empty-state illustration for History (overall or filtered date). */
+/** Material 3 empty-state illustration for History (overall or filtered date). */
 export function EmptyHistoryState({
   selectedDateLabel,
   onClearFilter,

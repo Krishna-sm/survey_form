@@ -110,7 +110,7 @@ function SelectItem({ className, children, ...rest }: SelectItemProps) {
   );
 }
 
-/** Material 3 Indigo dropdown select built on Base UI Select. */
+/** Material 3 dropdown select built on Base UI Select. */
 export const Select = {
   Root: BaseSelect.Root,
   Trigger: SelectTrigger,

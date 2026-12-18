@@ -5,7 +5,7 @@ test.describe("Templates Window (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-alarmtemplates-templateswindow--empty&viewMode=story",
+      "/iframe.html?id=desktop-alarms-alarms-view--empty&viewMode=story",
     );
 
     await expect(
@@ -33,7 +33,7 @@ test.describe("Templates Window (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-alarmtemplates-templateswindow--default&viewMode=story",
+      "/iframe.html?id=desktop-alarms-alarms-view--default&viewMode=story",
     );
 
     await expect(page.getByRole("button", { name: "Add New" })).toBeVisible();

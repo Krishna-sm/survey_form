@@ -4,7 +4,7 @@ import { Typography } from "../typography/typography";
 import { TimePicker } from "./time-picker";
 
 const meta: Meta<typeof TimePicker.Root> = {
-  title: "Components/TimePicker",
+  title: "Design System/Inputs/Time Picker",
   component: TimePicker.Root,
 };
 

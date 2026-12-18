@@ -3,7 +3,7 @@ import { Typography } from "../typography/typography";
 import { Radio } from "./radio";
 
 const meta: Meta<typeof Radio.Group> = {
-  title: "Components/Radio",
+  title: "Design System/Inputs/Radio",
   component: Radio.Group,
 };
 

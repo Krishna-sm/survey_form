@@ -4,7 +4,7 @@ import { Icon } from "../icon/icon";
 import { Tabs } from "./tabs";
 
 const meta: Meta<typeof Tabs.Root> = {
-  title: "UI/Tabs",
+  title: "Design System/Navigation/Tabs",
   component: Tabs.Root,
 };
 

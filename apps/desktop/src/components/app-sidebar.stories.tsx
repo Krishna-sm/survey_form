@@ -3,10 +3,15 @@ import { useState } from "react";
 import { type AppSection, AppSidebar } from "./app-sidebar";
 
 const meta: Meta<typeof AppSidebar> = {
-  title: "Desktop/Navigation/AppSidebar",
+  title: "Desktop/Navigation/Sidebar",
   component: AppSidebar,
   parameters: {
     layout: "fullscreen",
+    docs: {
+      story: {
+        iframeHeight: "480px",
+      },
+    },
   },
 };
 

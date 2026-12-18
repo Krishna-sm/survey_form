@@ -1,0 +1,25 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as CardStories from "./card.stories";
+
+<Meta of={CardStories} />
+
+# Card
+
+Material 3 surface container (`Card.Root`, `Card.Header`, `Card.Title`, `Card.Description`, `Card.Content`, `Card.Footer`).
+
+<Canvas of={CardStories.Variants} story={{ inline: false, height: "260px" }} />
+
+<Canvas
+  of={CardStories.MeetingAlarmStoryCard}
+  story={{ inline: false, height: "340px" }}
+/>
+
+## Props
+
+| Prop          | Type                                   | Default      | Description                                     |
+| ------------- | -------------------------------------- | ------------ | ----------------------------------------------- |
+| `variant`     | `"elevated" \| "filled" \| "outlined"` | `"elevated"` | Surface fill, elevation, or outline style       |
+| `interactive` | `boolean`                              | `false`      | Adds Material 3 hover/active elevation response |
+| `className`   | `string`                               | `undefined`  | Optional utility classes                        |
+
+<ArgTypes of={CardStories} />

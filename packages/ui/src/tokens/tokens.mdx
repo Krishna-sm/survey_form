@@ -1,0 +1,27 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as TokenStories from "./tokens.stories";
+
+<Meta of={TokenStories} />
+
+# Semantic Tokens
+
+Material 3 color roles defined as CSS custom properties in light (`[data-theme="light"]`) and dark (`[data-theme="dark"]` / `.dark`) modes.
+
+<Canvas
+  of={TokenStories.ColorPalette}
+  story={{ inline: false, height: "540px" }}
+/>
+
+## Token Roles
+
+| Token Variable                       | Tailwind Utility              | Light Value | Dark Value |
+| ------------------------------------ | ----------------------------- | ----------- | ---------- |
+| `--md-sys-color-primary`             | `bg-primary` / `text-primary` | `#4355b9`   | `#bac3ff`  |
+| `--md-sys-color-primary-container`   | `bg-primary-container`        | `#dee0ff`   | `#293ca0`  |
+| `--md-sys-color-secondary-container` | `bg-secondary-container`      | `#e0e0f9`   | `#434559`  |
+| `--md-sys-color-surface`             | `bg-surface`                  | `#fbf8ff`   | `#121318`  |
+| `--md-sys-color-surface-container`   | `bg-surface-container`        | `#efedf5`   | `#1e1f25`  |
+| `--md-sys-color-on-surface`          | `text-on-surface`             | `#1a1b21`   | `#e3e1e9`  |
+| `--md-sys-color-error`               | `text-error`                  | `#ba1a1a`   | `#ffb4ab`  |
+
+<ArgTypes of={TokenStories} />

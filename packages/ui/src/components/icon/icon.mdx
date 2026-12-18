@@ -1,0 +1,28 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as IconStories from "./icon.stories";
+
+<Meta of={IconStories} />
+
+# Icon
+
+Centralized Lucide icon wrapper resolving glyphs exclusively from `ICON_REGISTRY`.
+
+<Canvas of={IconStories.Default} story={{ inline: false, height: "160px" }} />
+
+## Icon Registry Gallery
+
+<Canvas
+  of={IconStories.SingleRegistryGallery}
+  story={{ inline: false, height: "480px" }}
+/>
+
+## Props
+
+| Prop          | Type                                   | Default     | Description                                           |
+| ------------- | -------------------------------------- | ----------- | ----------------------------------------------------- |
+| `name`        | `IconName`                             | Required    | Key from central `ICON_REGISTRY`                      |
+| `size`        | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `"md"`      | Maps to `14`, `16`, `20`, `24`, or `32` px            |
+| `strokeWidth` | `number`                               | `1.9`       | Lucide SVG stroke thickness                           |
+| `label`       | `string`                               | `undefined` | Accessible label when icon conveys meaning standalone |
+
+<ArgTypes of={IconStories} />

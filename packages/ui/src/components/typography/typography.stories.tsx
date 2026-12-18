@@ -14,7 +14,7 @@ const VARIANTS: TypographyVariant[] = [
 ];
 
 const meta: Meta<typeof Typography> = {
-  title: "Components/Typography",
+  title: "Design System/Data Display/Typography",
   component: Typography,
   args: {
     children: "11 AM Meeting Prep",
@@ -51,7 +51,7 @@ export const Tones: Story = {
     <div className="space-y-2 rounded-2xl bg-surface-container p-5">
       <Typography tone="default">Default on-surface text</Typography>
       <Typography tone="muted">Muted secondary text</Typography>
-      <Typography tone="primary">Primary Indigo highlight</Typography>
+      <Typography tone="primary">Primary highlight</Typography>
       <Typography tone="success">Completed checklist status</Typography>
       <Typography tone="warning">Snoozed reminder status</Typography>
       <Typography tone="error">Required item missing</Typography>

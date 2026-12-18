@@ -5,7 +5,7 @@ test.describe("Installer Window (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-installer-installerwindow--terms-step&viewMode=story",
+      "/iframe.html?id=desktop-setup-installer--terms-step&viewMode=story",
     );
 
     await expect(
@@ -50,7 +50,7 @@ test.describe("Installer Window (Storybook Web)", () => {
 
   test("renders live progress indicator at 62%", async ({ page }) => {
     await page.goto(
-      "/iframe.html?id=desktop-installer-installerwindow--installing-progress&viewMode=story",
+      "/iframe.html?id=desktop-setup-installer--installing-progress&viewMode=story",
     );
 
     await expect(

@@ -16,7 +16,7 @@ export interface HistoryCalendarProps {
   className?: string;
 }
 
-/** Interactive Material 3 Indigo calendar for filtering read-only alarm history by date. */
+/** Interactive Material 3 calendar for filtering read-only alarm history by date. */
 export function HistoryCalendar({
   selectedDate,
   markedDates,

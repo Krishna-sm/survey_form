@@ -5,7 +5,7 @@ test.describe("Alarm Popup Window (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-alarmpopup-alarmpopupwindow--default&viewMode=story",
+      "/iframe.html?id=desktop-alarms-alert-window--default&viewMode=story",
     );
 
     const heading = page.getByRole("heading", { name: "10:45 AM" });
@@ -50,7 +50,7 @@ test.describe("Alarm Popup Window (Storybook Web)", () => {
     page,
   }) => {
     await page.goto(
-      "/iframe.html?id=desktop-alarmpopup-alarmpopupwindow--empty-todos&viewMode=story",
+      "/iframe.html?id=desktop-alarms-alert-window--empty-checklist&viewMode=story",
     );
 
     await expect(

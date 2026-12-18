@@ -1,0 +1,21 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as TabsStories from "./tabs.stories";
+
+<Meta of={TabsStories} />
+
+# Tabs
+
+Material 3 segmented tabs built on Base UI `Tabs` (`Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Panel`).
+
+<Canvas of={TabsStories.Default} story={{ inline: false, height: "160px" }} />
+
+## Props
+
+| Prop            | Type                       | Default     | Description                            |
+| --------------- | -------------------------- | ----------- | -------------------------------------- |
+| `value`         | `unknown`                  | `undefined` | Controlled active tab value            |
+| `defaultValue`  | `unknown`                  | `undefined` | Initial uncontrolled tab value         |
+| `onValueChange` | `(value: unknown) => void` | `undefined` | Callback fired when active tab changes |
+| `className`     | `string`                   | `undefined` | Optional container styling             |
+
+<ArgTypes of={TabsStories} />
