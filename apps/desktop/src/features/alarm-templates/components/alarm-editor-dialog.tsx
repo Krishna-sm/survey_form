@@ -189,7 +189,7 @@ export function AlarmEditorDialog({
               {initialTemplate && onDelete ? (
                 <Button.Root
                   type="button"
-                  variant="text"
+                  variant="destructive-ghost"
                   size="sm"
                   onClick={() => onDelete(initialTemplate.id)}
                 >

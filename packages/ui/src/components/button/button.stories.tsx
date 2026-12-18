@@ -7,6 +7,7 @@ const VARIANTS: ButtonVariant[] = [
   "elevated",
   "outlined",
   "text",
+  "destructive-ghost",
 ];
 
 const meta: Meta<ButtonRootProps> = {

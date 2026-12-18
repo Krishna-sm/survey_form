@@ -26,6 +26,18 @@ test.describe("Button (Storybook Web)", () => {
     const disabledBtn = page.getByRole("button", { name: "disabled" });
     await expect(disabledBtn).toBeDisabled();
     await expect(disabledBtn).toHaveAttribute("data-disabled", "");
+
+    const destructiveGhost = page.getByRole("button", {
+      name: "destructive-ghost",
+    });
+    await expect(destructiveGhost).toBeVisible();
+    const destructiveStyles = await destructiveGhost.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, color: cs.color };
+    });
+    expect(destructiveStyles.bg).toBe("rgba(0, 0, 0, 0)");
+    // Light Indigo error (#ba1a1a -> rgb(186, 26, 26))
+    expect(destructiveStyles.color).toBe("rgb(186, 26, 26)");
   });
 
   test("switches to Indigo Dark primary token when theme=dark", async ({

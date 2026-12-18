@@ -8,6 +8,7 @@ test.describe("Templates Window (Storybook Web)", () => {
       "/iframe.html?id=desktop-alarmtemplates-templateswindow--empty&viewMode=story",
     );
 
+    await expect(page.getByRole("heading", { name: "Alarms" })).toBeHidden();
     await expect(page.getByText("No alarms yet")).toBeVisible();
     await expect(
       page.getByRole("img", { name: "No alarms illustration" }),
