@@ -1,5 +1,6 @@
 mod commands;
 mod db;
+mod installer;
 mod scheduler;
 
 use chrono::{Duration as ChronoDuration, Local};
@@ -198,11 +199,16 @@ pub fn run() {
         })
         .menu(build_app_menu)
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             greet,
             open_alarm_popup,
             dismiss_alarm_popup,
+            installer::get_installer_state,
+            installer::validate_install_location,
+            installer::pick_install_location,
+            installer::run_installation,
             commands::list_alarm_templates,
             commands::get_alarm_template,
             commands::create_alarm_template,
