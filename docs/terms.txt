@@ -1,0 +1,13 @@
+Daily Survey — Software License and Terms of Use
+
+1. Acceptance of Terms
+By installing or using Daily Survey, you agree to these Terms and Conditions.
+
+2. Local-First Data & Privacy
+All alarm schedules, checklists, settings, and completion history are stored locally on your device in an SQLite database. Daily Survey does not upload your responses or personal data to external servers.
+
+3. Notifications & Reminders
+Scheduled alarm alerts and snooze notifications rely on operating system notification and window permissions enabled on your device.
+
+4. Disclaimer of Warranty
+This software is provided "as is", without warranty of any kind, express or implied.
