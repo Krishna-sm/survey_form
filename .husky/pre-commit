@@ -1,0 +1,2 @@
+bun fmt --check
+bun check

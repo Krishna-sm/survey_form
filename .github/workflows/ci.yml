@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  frontend-and-types:
+    name: Format, Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Format check
+        run: bun fmt --check
+
+      - name: Typecheck monorepo
+        run: bunx turbo run check --ui=stream
+
+      - name: Build frontend
+        run: bunx turbo run build --ui=stream
+
+  rust-check:
+    name: Tauri Rust Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies (Ubuntu)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Setup Bun (for Tauri frontendDist/build)
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install JS dependencies & build frontend
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Cargo fmt check
+        working-directory: apps/desktop/src-tauri
+        run: cargo fmt --check
+
+      - name: Cargo check
+        working-directory: apps/desktop/src-tauri
+        run: cargo check
