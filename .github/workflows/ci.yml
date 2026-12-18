@@ -28,8 +28,18 @@ jobs:
       - name: Typecheck monorepo
         run: bunx turbo run check --ui=stream
 
-      - name: Build frontend
+      - name: Unit & logic tests (Vitest)
+        run: bunx turbo run test --ui=stream
+
+      - name: Build desktop & Storybook Web
         run: bunx turbo run build --ui=stream
+
+      - name: Install Playwright Chromium
+        working-directory: apps/storybook
+        run: bunx playwright install --with-deps chromium
+
+      - name: UI & Storybook tests (Playwright)
+        run: bun run test:ui
 
   rust-check:
     name: Tauri Rust Check

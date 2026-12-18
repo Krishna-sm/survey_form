@@ -9,8 +9,12 @@
   "scripts": {
     "dev": "bun --filter desktop tauri dev",
     "dev:ui": "bun --filter desktop dev",
+    "storybook": "bun --filter storybook dev",
+    "storybook:build": "bun --filter storybook build",
     "build": "bun --filter desktop build",
     "tauri:build": "bun --filter desktop tauri build",
+    "test": "bun --filter @survey-form/ui test",
+    "test:ui": "bun --filter storybook test:ui",
     "format": "bun fmt --no-script",
     "format:check": "bun fmt --no-script --check",
     "check": "bun check --no-script -b",

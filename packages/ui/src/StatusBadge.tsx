@@ -1,15 +1,16 @@
 import type { RecordStatus } from "@survey-form/types";
 
 const STATUS_STYLES: Record<RecordStatus, string> = {
-  COMPLETED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  SNOOZED: "bg-amber-100 text-amber-800 border-amber-200",
-  DISMISSED: "bg-slate-100 text-slate-700 border-slate-200",
+  COMPLETED: "bg-success-container text-on-success-container border-success/30",
+  SNOOZED: "bg-warning-container text-on-warning-container border-warning/30",
+  DISMISSED:
+    "bg-surface-container text-on-surface-variant border-outline-variant",
 };
 
 export function StatusBadge({ status }: { status: RecordStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors duration-150 ease-emphasized ${STATUS_STYLES[status]}`}
     >
       {status}
     </span>

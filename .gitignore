@@ -1,6 +1,9 @@
 node_modules/
 .turbo/
 dist/
+storybook-static/
+playwright-report/
+test-results/
 apps/desktop/src-tauri/target/
 *.db
 .DS_Store

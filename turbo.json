@@ -5,11 +5,24 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", "src-tauri/target/release/**"]
+      "outputs": [
+        "dist/**",
+        "storybook-static/**",
+        "src-tauri/target/release/**"
+      ]
     },
     "check": {
       "dependsOn": ["^check"],
       "inputs": ["$TURBO_DEFAULT$", "tsconfig.json"]
+    },
+    "test": {
+      "dependsOn": ["^check"],
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.ts"]
+    },
+    "test:ui": {
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "playwright.config.ts"],
+      "cache": false
     },
     "dev": {
       "cache": false,
