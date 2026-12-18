@@ -52,8 +52,9 @@ describe("SettingsWindow", () => {
       name: "Default Snooze Time",
     });
     expect(snoozeTrigger).toHaveTextContent("None");
+    snoozeTrigger.focus();
     await user.click(snoozeTrigger);
-    await user.click(screen.getByRole("option", { name: "10 min" }));
+    await user.click(await screen.findByRole("option", { name: "10 min" }));
     expect(snoozeTrigger).toHaveTextContent("10 min");
 
     const noteInput = screen.getByLabelText("Checklist item");

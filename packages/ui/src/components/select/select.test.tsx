@@ -28,8 +28,10 @@ describe("Select", () => {
     });
     expect(trigger).toHaveTextContent("None");
 
+    // Pre-focus so jsdom user-event's async focus after mousedown does not trigger Base UI's cancel-open guard.
+    trigger.focus();
     await user.click(trigger);
-    await user.click(screen.getByRole("option", { name: "10 min" }));
+    await user.click(await screen.findByRole("option", { name: "10 min" }));
 
     expect(onValueChange).toHaveBeenCalled();
     expect(onValueChange.mock.calls[0]?.[0]).toBe("10");
