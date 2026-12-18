@@ -10,7 +10,9 @@ function App() {
 
   if (view === "popup") {
     const payload = loadAlarmPopupPayload(params.get("id"));
-    return <AlarmPopupWindow payload={payload} />;
+    if (payload) {
+      return <AlarmPopupWindow payload={payload} />;
+    }
   }
 
   return <TemplatesWindow />;

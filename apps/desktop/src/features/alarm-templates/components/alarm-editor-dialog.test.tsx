@@ -1,12 +1,21 @@
+import {
+  DATE_PATTERNS,
+  formatDateInput,
+  getCurrentTime,
+} from "@survey-form/lib/date";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AlarmEditorDialog } from "./alarm-editor-dialog";
 
 describe("AlarmEditorDialog", () => {
-  it("adds checklist todos and saves new alarm template", async () => {
+  it("defaults alarm time to current time, keeps snooze/todos empty until selected, and saves", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
+    const expectedTime = formatDateInput(
+      getCurrentTime(),
+      DATE_PATTERNS.TIME_12H,
+    );
 
     render(
       <AlarmEditorDialog
@@ -17,6 +26,19 @@ describe("AlarmEditorDialog", () => {
       />,
     );
 
+    expect(
+      screen.getByRole("button", { name: "Alarm Time" }),
+    ).toHaveTextContent(expectedTime);
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Alarm Time" }));
+    await user.click(screen.getByRole("button", { name: "Hour 11" }));
+    await user.click(screen.getByRole("button", { name: "Minute 00" }));
+    await user.click(screen.getByRole("button", { name: "AM" }));
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    await user.click(screen.getByRole("radio", { name: "10 min" }));
+
     const todoInput = screen.getByLabelText("Todo item");
     await user.type(todoInput, "Notepad");
     await user.click(screen.getByRole("button", { name: "Add" }));
@@ -26,12 +48,9 @@ describe("AlarmEditorDialog", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
-        alarmTime: "10:45",
+        alarmTime: "11:00",
         snoozeMinutes: 10,
-        todos: expect.arrayContaining([
-          expect.objectContaining({ label: "Pitch" }),
-          expect.objectContaining({ label: "Notepad" }),
-        ]),
+        todos: [expect.objectContaining({ label: "Notepad" })],
       }),
     );
   });

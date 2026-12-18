@@ -1,5 +1,6 @@
 node_modules/
 .turbo/
+.seed/
 dist/
 storybook-static/
 playwright-report/

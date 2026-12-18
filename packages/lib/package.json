@@ -1,0 +1,22 @@
+{
+  "name": "@survey-form/lib",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./date.ts",
+  "types": "./date.ts",
+  "exports": {
+    ".": "./date.ts",
+    "./date": "./date.ts"
+  },
+  "scripts": {
+    "check": "bun check --no-script",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "date-fns": "^4.1.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.0"
+  }
+}

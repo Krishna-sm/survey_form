@@ -16,6 +16,7 @@ test.describe("Templates Window (Storybook Web)", () => {
 
     await page.getByRole("button", { name: "Add New" }).click();
     await expect(page.getByText("New Alarm Template")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   test("shows Add New + {{time}} alarm rows without text input clutter and allows adding alarm", async ({
@@ -37,10 +38,19 @@ test.describe("Templates Window (Storybook Web)", () => {
     await page.getByRole("button", { name: "Add New" }).click();
     await expect(page.getByText("New Alarm Template")).toBeVisible();
 
+    await page.getByRole("button", { name: "Alarm Time" }).click();
+    await page.getByRole("button", { name: "Hour 11" }).click();
+    await page.getByRole("button", { name: "Minute 00" }).click();
+    await page.getByRole("button", { name: "AM" }).click();
+    await page.getByRole("button", { name: "OK" }).click();
+
+    await page.getByRole("radio", { name: "10 min" }).click();
+
     await page.getByLabel("Todo item").fill("Charger");
     await page.getByRole("button", { name: "Add" }).click();
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(page.getByText("New Alarm Template")).toBeHidden();
+    await expect(page.getByText("11:00 AM")).toBeVisible();
   });
 });

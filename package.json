@@ -16,6 +16,7 @@
     "tauri:build": "bun --filter desktop tauri build",
     "test": "turbo run test",
     "test:ui": "bun --filter storybook test:ui",
+    "seed": "bun --filter desktop seed",
     "format": "bun fmt --no-script",
     "format:check": "bun fmt --no-script --check",
     "lint": "biome lint .",

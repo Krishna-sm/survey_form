@@ -1,3 +1,4 @@
+import { DATE_PATTERNS, formatDateInput } from "@survey-form/lib/date";
 import {
   Button,
   Card,
@@ -7,10 +8,7 @@ import {
   Typography,
 } from "@survey-form/ui";
 import { useAlarmTemplates } from "../hooks/use-alarm-templates";
-import {
-  type AlarmTemplateItem,
-  formatAlarmTime,
-} from "../types/alarm-template";
+import type { AlarmTemplateItem } from "../types/alarm-template";
 import { AlarmEditorDialog } from "./alarm-editor-dialog";
 import { EmptyAlarmsState } from "./empty-alarms-state";
 
@@ -70,7 +68,10 @@ export function TemplatesWindow({
             aria-label="Alarm templates"
           >
             {templates.map((template) => {
-              const label = formatAlarmTime(template.alarmTime);
+              const label = formatDateInput(
+                template.alarmTime,
+                DATE_PATTERNS.TIME_12H,
+              );
               return (
                 <Card.Root
                   key={template.id}

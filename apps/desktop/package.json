@@ -9,11 +9,13 @@
     "build": "bun check --no-script && vite build",
     "check": "bun check --no-script",
     "test": "vitest run",
+    "seed": "bun run scripts/seed.ts",
     "preview": "vite preview",
     "tauri": "tauri"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@survey-form/lib": "workspace:*",
     "@survey-form/types": "workspace:*",
     "@survey-form/ui": "workspace:*",
     "@tauri-apps/api": "^2",
