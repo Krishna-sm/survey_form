@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { saveAlarmTemplates } from "../../alarm-templates/api/alarm-templates-api";
-import { dismissAlarmPopup, loadAlarmPopupPayload } from "./alarm-popup-api";
+import {
+  dismissAlarmPopup,
+  fetchAlarmPopupPayload,
+  loadAlarmPopupPayload,
+} from "./alarm-popup-api";
 
 describe("alarm-popup-api", () => {
   beforeEach(() => {
@@ -11,7 +15,7 @@ describe("alarm-popup-api", () => {
     expect(loadAlarmPopupPayload("missing")).toBeNull();
   });
 
-  it("loads popup payload for a stored template id", () => {
+  it("loads popup payload for a stored template id", async () => {
     saveAlarmTemplates([
       {
         id: "tpl-custom",
@@ -26,15 +30,24 @@ describe("alarm-popup-api", () => {
       },
     ]);
 
-    const payload = loadAlarmPopupPayload("tpl-custom");
+    const payload = loadAlarmPopupPayload("tpl-custom", "2026-12-18T10:45");
     expect(payload?.timeLabel).toBe("10:45 AM");
     expect(payload?.snoozeMinutes).toBe(10);
     expect(payload?.todos).toHaveLength(2);
+    expect(payload?.scheduledFor).toBe("2026-12-18T10:45");
+
+    const fetched = await fetchAlarmPopupPayload(
+      "tpl-custom",
+      "2026-12-18T10:45",
+    );
+    expect(fetched?.templateId).toBe("tpl-custom");
   });
 
   it("resolves safely outside Tauri when dismissing", async () => {
     await expect(
-      dismissAlarmPopup("snooze", "tpl-custom"),
+      dismissAlarmPopup("snooze", "tpl-custom", {
+        scheduledFor: "2026-12-18T10:45",
+      }),
     ).resolves.toBeUndefined();
   });
 });

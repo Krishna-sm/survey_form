@@ -1,12 +1,15 @@
 mod commands;
 mod db;
+mod scheduler;
 
+use chrono::{Duration as ChronoDuration, Local};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::menu::{Menu, PredefinedMenuItem, Submenu};
-use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
-use db::{DbState, init_connection};
+use db::models::{AlarmTodoDto, CreateScheduleResponseInput, CreateSnoozeInput};
+use db::{DbState, init_connection, repository};
 
 struct AlarmPopupLock(Arc<AtomicBool>);
 
@@ -15,14 +18,21 @@ fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
-#[tauri::command]
-fn open_alarm_popup(
-    app: AppHandle,
-    lock: State<'_, AlarmPopupLock>,
+pub fn show_alert_window(
+    app: &AppHandle,
     template_id: String,
     time_label: String,
+    scheduled_for: Option<String>,
+    hide_main: bool,
 ) -> Result<(), String> {
+    let lock = app.state::<AlarmPopupLock>();
     lock.0.store(false, Ordering::SeqCst);
+
+    if hide_main {
+        if let Some(main_win) = app.get_webview_window("main") {
+            let _ = main_win.hide();
+        }
+    }
 
     if let Some(existing) = app.get_webview_window("alarm-popup") {
         let _ = existing.show();
@@ -30,10 +40,13 @@ fn open_alarm_popup(
         return Ok(());
     }
 
-    let route = format!("index.html?window=popup&id={template_id}");
+    let route = match scheduled_for.as_deref().filter(|s| !s.is_empty()) {
+        Some(slot) => format!("index.html?window=popup&id={template_id}&scheduledFor={slot}"),
+        None => format!("index.html?window=popup&id={template_id}"),
+    };
     let allow_close = lock.0.clone();
 
-    let popup = WebviewWindowBuilder::new(&app, "alarm-popup", WebviewUrl::App(route.into()))
+    let popup = WebviewWindowBuilder::new(app, "alarm-popup", WebviewUrl::App(route.into()))
         .title(format!("Daily Survey — {time_label}"))
         .inner_size(640.0, 640.0)
         .resizable(false)
@@ -58,13 +71,68 @@ fn open_alarm_popup(
 }
 
 #[tauri::command]
+fn open_alarm_popup(
+    app: AppHandle,
+    template_id: String,
+    time_label: String,
+    scheduled_for: Option<String>,
+) -> Result<(), String> {
+    show_alert_window(&app, template_id, time_label, scheduled_for, false)
+}
+
+#[tauri::command]
 fn dismiss_alarm_popup(
     app: AppHandle,
+    db: State<'_, DbState>,
     lock: State<'_, AlarmPopupLock>,
     action: String,
     template_id: String,
+    scheduled_for: Option<String>,
+    checked_items: Option<Vec<AlarmTodoDto>>,
 ) -> Result<(), String> {
-    let _ = (action, template_id);
+    if let Some(slot) = scheduled_for.as_deref().filter(|s| !s.is_empty()) {
+        let mut conn =
+            db.0.lock()
+                .map_err(|_| "Database connection lock poisoned".to_string())?;
+
+        match action.as_str() {
+            "complete" => {
+                repository::create_schedule_response(
+                    &mut conn,
+                    CreateScheduleResponseInput {
+                        template_id: template_id.clone(),
+                        scheduled_for: slot.to_string(),
+                        checked_items: checked_items.unwrap_or_default(),
+                        status: Some("completed".to_string()),
+                    },
+                )?;
+                let _ = repository::resolve_active_snoozes_for_template(&mut conn, &template_id)?;
+            }
+            "snooze" => {
+                let template = repository::get_alarm_template(&mut conn, &template_id)?
+                    .ok_or_else(|| "Alarm template not found".to_string())?;
+                let _ = repository::resolve_active_snoozes_for_template(&mut conn, &template_id)?;
+                let created = repository::create_snooze(
+                    &mut conn,
+                    CreateSnoozeInput {
+                        template_id: template.id,
+                        snooze_minutes: template.snooze_minutes,
+                    },
+                )?;
+                let next_local =
+                    Local::now() + ChronoDuration::minutes(i64::from(created.snooze_minutes));
+                let next_label =
+                    scheduler::format_time_12h(&next_local.format("%H:%M").to_string());
+                scheduler::send_notification(
+                    &app,
+                    &format!("Snoozed for {} min", created.snooze_minutes),
+                    &format!("Next alert at {next_label}."),
+                );
+            }
+            _ => {}
+        }
+    }
+
     lock.0.store(true, Ordering::SeqCst);
     if let Some(popup) = app.get_webview_window("alarm-popup") {
         popup.close().map_err(|err| err.to_string())?;
@@ -101,7 +169,7 @@ fn build_app_menu<R: tauri::Runtime>(handle: &AppHandle<R>) -> tauri::Result<Men
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .manage(AlarmPopupLock(Arc::new(AtomicBool::new(false))))
         .setup(|app| {
             let data_dir = app
@@ -111,10 +179,23 @@ pub fn run() {
             let db_path = data_dir.join("daily_survey.db");
             let conn = init_connection(&db_path)?;
             app.manage(DbState(Mutex::new(conn)));
+
+            if let Some(main_win) = app.get_webview_window("main") {
+                let main_handle = main_win.clone();
+                main_win.on_window_event(move |event| {
+                    if let WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                        let _ = main_handle.hide();
+                    }
+                });
+            }
+
+            scheduler::start_scheduler(app.handle().clone());
             Ok(())
         })
         .menu(build_app_menu)
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             greet,
             open_alarm_popup,
@@ -131,6 +212,27 @@ pub fn run() {
             commands::list_snoozes,
             commands::resolve_snooze
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        #[cfg(target_os = "macos")]
+        if let RunEvent::Reopen {
+            has_visible_windows,
+            ..
+        } = event
+        {
+            if !has_visible_windows {
+                if let Some(popup) = app_handle.get_webview_window("alarm-popup") {
+                    let _ = popup.show();
+                    let _ = popup.set_focus();
+                } else if let Some(main_win) = app_handle.get_webview_window("main") {
+                    let _ = main_win.show();
+                    let _ = main_win.set_focus();
+                }
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = (app_handle, event);
+    });
 }

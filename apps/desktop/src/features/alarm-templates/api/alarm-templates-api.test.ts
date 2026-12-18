@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  createAlarmTemplateRecord,
+  deleteAlarmTemplateRecord,
+  fetchAlarmTemplates,
   getAlarmTemplateById,
   loadAlarmTemplates,
   saveAlarmTemplates,
+  toggleAlarmTemplateRecord,
+  updateAlarmTemplateRecord,
 } from "./alarm-templates-api";
 
 describe("alarm-templates-api", () => {
@@ -53,5 +58,34 @@ describe("alarm-templates-api", () => {
 
     saveAlarmTemplates([]);
     expect(loadAlarmTemplates()).toEqual([]);
+  });
+
+  it("supports async CRUD helpers cleanly outside Tauri runtime", async () => {
+    const created = await createAlarmTemplateRecord({
+      alarmTime: "10:45",
+      snoozeMinutes: 10,
+      weekdays: ["mon", "fri"],
+      todos: [{ id: "t1", label: "Pitch" }],
+    });
+    expect(created.alarmTime).toBe("10:45");
+
+    const listed = await fetchAlarmTemplates();
+    expect(listed).toHaveLength(1);
+
+    const toggled = await toggleAlarmTemplateRecord(created.id, false);
+    expect(toggled?.isEnabled).toBe(false);
+
+    const updated = await updateAlarmTemplateRecord({
+      id: created.id,
+      alarmTime: "11:00",
+      snoozeMinutes: 5,
+      weekdays: ["tue"],
+      todos: [],
+    });
+    expect(updated.alarmTime).toBe("11:00");
+    expect(updated.weekdays).toEqual(["tue"]);
+
+    await expect(deleteAlarmTemplateRecord(created.id)).resolves.toBe(true);
+    await expect(fetchAlarmTemplates()).resolves.toEqual([]);
   });
 });
