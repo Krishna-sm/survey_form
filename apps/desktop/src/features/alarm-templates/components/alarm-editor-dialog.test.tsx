@@ -54,4 +54,34 @@ describe("AlarmEditorDialog", () => {
       }),
     );
   });
+
+  it("starts with no default checklist items and allows saving with an empty checklist", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    render(
+      <AlarmEditorDialog
+        open
+        initialTemplate={null}
+        onClose={() => {}}
+        onSave={onSave}
+      />,
+    );
+
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+
+    await user.click(screen.getByRole("radio", { name: "10 min" }));
+
+    const saveButton = screen.getByRole("button", { name: "Save" });
+    expect(saveButton).toBeEnabled();
+
+    await user.click(saveButton);
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        snoozeMinutes: 10,
+        todos: [],
+      }),
+    );
+  });
 });
