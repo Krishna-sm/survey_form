@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "tauri dev",
+    "dev:ui": "vite",
     "build": "bun check --no-script && vite build",
     "check": "bun check --no-script",
     "preview": "vite preview",
