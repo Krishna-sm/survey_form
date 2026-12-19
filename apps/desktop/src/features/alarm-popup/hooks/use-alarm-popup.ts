@@ -15,9 +15,16 @@ export function useAlarmPopup(
 ) {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const [note, setNoteState] = useState("");
+  const [todayOff, setTodayOffState] = useState(false);
   const [dismissedAction, setDismissedAction] =
     useState<AlarmDismissAction | null>(null);
   const isDismissingRef = useRef(false);
+
+  const isPreview = !payload.scheduledFor;
+  const todayStatus = payload.todayStatus;
+  const canSubmitToday = Boolean(
+    isPreview && todayStatus?.isScheduledToday && !todayStatus.isCompletedToday,
+  );
 
   const toggleTodo = useCallback((todoId: string, checked: boolean) => {
     if (isDismissingRef.current) return;
@@ -34,6 +41,14 @@ export function useAlarmPopup(
     if (isDismissingRef.current) return;
     setNoteState(value);
   }, []);
+
+  const setTodayOff = useCallback(
+    (checked: boolean) => {
+      if (isDismissingRef.current || !canSubmitToday) return;
+      setTodayOffState(checked);
+    },
+    [canSubmitToday],
+  );
 
   const snooze = useCallback(async () => {
     if (isDismissingRef.current || payload.snoozeMinutes === null) return;
@@ -65,9 +80,12 @@ export function useAlarmPopup(
       checkedIds.includes(todo.id),
     );
     const trimmedNote = note.trim();
+    const effectiveScheduledFor =
+      payload.scheduledFor ??
+      (canSubmitToday && todayOff ? todayStatus?.scheduledFor : undefined);
     try {
       await dismissAlarmPopup("complete", payload.templateId, {
-        scheduledFor: payload.scheduledFor,
+        scheduledFor: effectiveScheduledFor,
         checkedItems,
         ...(trimmedNote ? { note: trimmedNote } : {}),
       });
@@ -78,20 +96,27 @@ export function useAlarmPopup(
       throw error;
     }
   }, [
+    canSubmitToday,
     checkedIds,
     note,
     onDismissed,
     payload.scheduledFor,
     payload.templateId,
     payload.todos,
+    todayOff,
+    todayStatus?.scheduledFor,
   ]);
 
   return {
     checkedIds,
     note,
+    todayOff,
+    isPreview,
+    canSubmitToday,
     dismissedAction,
     toggleTodo,
     setNote,
+    setTodayOff,
     snooze,
     complete,
   };

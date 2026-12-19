@@ -46,7 +46,7 @@ fn weekday_key(weekday: Weekday) -> &'static str {
     }
 }
 
-fn matches_weekday(weekdays: &[String], weekday: Weekday) -> bool {
+pub(crate) fn matches_weekday(weekdays: &[String], weekday: Weekday) -> bool {
     let key = weekday_key(weekday);
     weekdays.is_empty() || weekdays.iter().any(|item| item == key)
 }
@@ -67,7 +67,7 @@ pub fn format_time_12h(time24: &str) -> String {
     format!("{hour12:02}:{minute:0>2} {period}")
 }
 
-fn slot_key(local_dt: NaiveDateTime, alarm_time: &str) -> String {
+pub(crate) fn slot_key(local_dt: NaiveDateTime, alarm_time: &str) -> String {
     format!("{}T{}", local_dt.format("%Y-%m-%d"), alarm_time)
 }
 

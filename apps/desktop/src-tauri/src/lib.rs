@@ -59,7 +59,8 @@ pub fn show_alert_window(
         return Ok(());
     }
 
-    lock.allow_close.store(false, Ordering::SeqCst);
+    let is_preview = scheduled_for.as_deref().filter(|s| !s.is_empty()).is_none();
+    lock.allow_close.store(is_preview, Ordering::SeqCst);
 
     let route = match scheduled_for.as_deref().filter(|s| !s.is_empty()) {
         Some(slot) => format!("index.html?window=popup&id={template_id}&scheduledFor={slot}"),
@@ -73,7 +74,7 @@ pub fn show_alert_window(
         .resizable(false)
         .maximizable(false)
         .minimizable(false)
-        .closable(false)
+        .closable(is_preview)
         .fullscreen(false)
         .always_on_top(true)
         .center()
@@ -237,6 +238,7 @@ pub fn run() {
             dismiss_alarm_popup,
             commands::list_alarm_templates,
             commands::get_alarm_template,
+            commands::get_today_alarm_status,
             commands::create_alarm_template,
             commands::update_alarm_template,
             commands::toggle_alarm_template,

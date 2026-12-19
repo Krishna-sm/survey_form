@@ -231,6 +231,14 @@ impl TryFrom<ScheduleResponseRow> for ScheduleResponseDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct TodayAlarmStatusDto {
+    pub scheduled_for: String,
+    pub is_scheduled_today: bool,
+    pub is_completed_today: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AppSettingsDto {
     pub theme: String,
     pub notifications_enabled: bool,

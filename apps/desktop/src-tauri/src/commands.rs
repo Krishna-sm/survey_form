@@ -1,12 +1,14 @@
+use chrono::{Datelike, Local};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::db::DbState;
 use crate::db::models::{
     AlarmTemplateDto, AppSettingsDto, CreateAlarmTemplateInput, CreateScheduleResponseInput,
-    CreateSnoozeInput, HistoryEntryDto, ScheduleResponseDto, SnoozeDto, UpdateAlarmTemplateInput,
-    UpdateAppSettingsInput,
+    CreateSnoozeInput, HistoryEntryDto, ScheduleResponseDto, SnoozeDto, TodayAlarmStatusDto,
+    UpdateAlarmTemplateInput, UpdateAppSettingsInput,
 };
 use crate::db::repository;
+use crate::scheduler;
 
 fn with_conn<T>(
     state: &State<'_, DbState>,
@@ -30,6 +32,29 @@ pub fn get_alarm_template(
     id: String,
 ) -> Result<Option<AlarmTemplateDto>, String> {
     with_conn(&state, |conn| repository::get_alarm_template(conn, &id))
+}
+
+#[tauri::command]
+pub fn get_today_alarm_status(
+    state: State<'_, DbState>,
+    template_id: String,
+) -> Result<Option<TodayAlarmStatusDto>, String> {
+    with_conn(&state, |conn| {
+        let Some(template) = repository::get_alarm_template(conn, &template_id)? else {
+            return Ok(None);
+        };
+        let now_local = Local::now().naive_local();
+        let scheduled_for = scheduler::slot_key(now_local, &template.alarm_time);
+        let is_scheduled_today =
+            scheduler::matches_weekday(&template.weekdays, now_local.weekday());
+        let is_completed_today =
+            repository::has_schedule_response(conn, &template.id, &scheduled_for)?;
+        Ok(Some(TodayAlarmStatusDto {
+            scheduled_for,
+            is_scheduled_today,
+            is_completed_today,
+        }))
+    })
 }
 
 #[tauri::command]
