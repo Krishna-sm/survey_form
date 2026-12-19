@@ -51,6 +51,7 @@ pub fn get_today_alarm_status(
             repository::has_schedule_response(conn, &template.id, &scheduled_for)?;
         Ok(Some(TodayAlarmStatusDto {
             scheduled_for,
+            is_enabled: template.is_enabled,
             is_scheduled_today,
             is_completed_today,
         }))

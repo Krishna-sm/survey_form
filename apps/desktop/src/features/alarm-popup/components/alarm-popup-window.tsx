@@ -49,11 +49,13 @@ export function AlarmPopupWindow({
 
   const todayOffDescription = todayStatus?.isCompletedToday
     ? "Already submitted for today."
-    : !todayStatus?.isScheduledToday
-      ? "Not scheduled for today."
-      : todayOff
-        ? "Sliding Complete submits early and skips today's alarm."
-        : "Preview only. Turn on to submit before alarm time.";
+    : todayStatus?.isEnabled === false
+      ? "Alarm is turned off."
+      : !todayStatus?.isScheduledToday
+        ? "Not scheduled for today."
+        : todayOff
+          ? "Sliding Complete submits early and skips today's alarm."
+          : "Preview only. Turn on to submit before alarm time.";
 
   return (
     <main className="flex h-screen flex-col gap-5 bg-surface p-8 text-on-surface">
@@ -67,7 +69,7 @@ export function AlarmPopupWindow({
             {payload.timeLabel}
           </Typography>
           {isPreview ? (
-            <span className="shrink-0 rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface-variant">
+            <span className="shrink-0 rounded-full bg-surface-high px-2.5 py-1 text-xs font-medium text-on-surface-variant">
               Preview
             </span>
           ) : null}
@@ -89,30 +91,35 @@ export function AlarmPopupWindow({
       {isPreview && todayStatus ? (
         <section
           aria-label="Today off options"
-          className="flex shrink-0 items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container px-4 py-3"
+          className="shrink-0 rounded-2xl border border-outline-variant bg-surface-container"
         >
-          <div className="min-w-0 space-y-0.5">
-            <Typography
-              as="label"
-              htmlFor={todayOffSwitchId}
-              variant="label-lg"
-              className="block cursor-pointer"
-            >
-              Today off
-            </Typography>
-            <Typography variant="body-sm" tone="muted">
-              {todayOffDescription}
-            </Typography>
-          </div>
-          <Switch.Root
-            id={todayOffSwitchId}
-            checked={todayStatus.isCompletedToday ? true : todayOff}
-            disabled={isDismissing || !canSubmitToday}
-            onCheckedChange={setTodayOff}
-            aria-label="Today off"
+          <label
+            htmlFor={todayOffSwitchId}
+            className={cn(
+              "flex items-center justify-between gap-4 px-4 py-3",
+              isDismissing || !canSubmitToday
+                ? "cursor-default"
+                : "cursor-pointer",
+            )}
           >
-            <Switch.Thumb />
-          </Switch.Root>
+            <div className="min-w-0 space-y-0.5">
+              <Typography as="span" variant="label-lg" className="block">
+                Today off
+              </Typography>
+              <Typography variant="body-sm" tone="muted">
+                {todayOffDescription}
+              </Typography>
+            </div>
+            <Switch.Root
+              id={todayOffSwitchId}
+              checked={todayStatus.isCompletedToday ? true : todayOff}
+              disabled={isDismissing || !canSubmitToday}
+              onCheckedChange={setTodayOff}
+              aria-label="Today off"
+            >
+              <Switch.Thumb />
+            </Switch.Root>
+          </label>
         </section>
       ) : null}
 

@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": ["main", "alarm-popup"],
+  "windows": ["main", "alarm-popup", "alarm-preview"],
   "permissions": ["core:default", "opener:default", "notification:default"]
 }

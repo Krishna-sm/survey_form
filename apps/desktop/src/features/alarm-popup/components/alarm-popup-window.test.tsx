@@ -183,7 +183,9 @@ describe("AlarmPopupWindow", () => {
       />,
     );
 
-    expect(screen.getByText("Preview")).toBeInTheDocument();
+    const previewBadge = screen.getByText("Preview");
+    expect(previewBadge).toBeInTheDocument();
+    expect(previewBadge).toHaveClass("bg-surface-high");
     expect(
       screen.queryByRole("button", { name: /Snooze/i }),
     ).not.toBeInTheDocument();
@@ -246,7 +248,7 @@ describe("AlarmPopupWindow", () => {
 
     const todayOffSwitch = screen.getByRole("switch", { name: "Today off" });
     expect(todayOffSwitch).not.toBeChecked();
-    await user.click(todayOffSwitch);
+    await user.click(screen.getByText("Today off"));
     expect(todayOffSwitch).toBeChecked();
 
     await user.click(screen.getByRole("checkbox", { name: "Water" }));
@@ -314,5 +316,29 @@ describe("AlarmPopupWindow", () => {
     const offDaySwitch = screen.getByRole("switch", { name: "Today off" });
     expect(offDaySwitch).not.toBeChecked();
     expect(offDaySwitch).toHaveAttribute("aria-disabled", "true");
+
+    rerender(
+      <AlarmPopupWindow
+        payload={{
+          templateId: "tpl-disabled",
+          timeLabel: "10:00 AM",
+          snoozeMinutes: 5,
+          todos: [],
+          todayStatus: {
+            scheduledFor: "2026-12-19T10:00",
+            isEnabled: false,
+            isScheduledToday: true,
+            isCompletedToday: false,
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Alarm is turned off.")).toBeInTheDocument();
+    const disabledAlarmSwitch = screen.getByRole("switch", {
+      name: "Today off",
+    });
+    expect(disabledAlarmSwitch).not.toBeChecked();
+    expect(disabledAlarmSwitch).toHaveAttribute("aria-disabled", "true");
   });
 });

@@ -11,16 +11,23 @@ use tauri::{AppHandle, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilde
 use db::models::{AlarmTodoDto, CreateScheduleResponseInput, CreateSnoozeInput};
 use db::{DbState, init_connection, repository};
 
+const ALARM_POPUP_LABEL: &str = "alarm-popup";
+const ALARM_PREVIEW_LABEL: &str = "alarm-preview";
+
 struct AlarmPopupLock {
     allow_close: Arc<AtomicBool>,
     create_lock: Mutex<()>,
 }
 
 fn focus_existing_window(app: &AppHandle) {
-    if let Some(popup) = app.get_webview_window("alarm-popup") {
+    if let Some(popup) = app.get_webview_window(ALARM_POPUP_LABEL) {
         let _ = popup.unminimize();
         let _ = popup.show();
         let _ = popup.set_focus();
+    } else if let Some(preview) = app.get_webview_window(ALARM_PREVIEW_LABEL) {
+        let _ = preview.unminimize();
+        let _ = preview.show();
+        let _ = preview.set_focus();
     } else if let Some(main_win) = app.get_webview_window("main") {
         let _ = main_win.unminimize();
         let _ = main_win.show();
@@ -52,23 +59,45 @@ pub fn show_alert_window(
         }
     }
 
-    if let Some(existing) = app.get_webview_window("alarm-popup") {
-        let _ = existing.unminimize();
-        let _ = existing.show();
-        let _ = existing.set_focus();
-        return Ok(());
+    let is_preview = scheduled_for.as_deref().filter(|s| !s.is_empty()).is_none();
+
+    if is_preview {
+        // Never allow opening a preview window to steal focus from an active alarm.
+        if let Some(existing_alert) = app.get_webview_window(ALARM_POPUP_LABEL) {
+            let _ = existing_alert.unminimize();
+            let _ = existing_alert.show();
+            let _ = existing_alert.set_focus();
+            return Ok(());
+        }
+        // Replace any previously open preview so clicking another alarm's bell updates it.
+        if let Some(existing_preview) = app.get_webview_window(ALARM_PREVIEW_LABEL) {
+            let _ = existing_preview.close();
+        }
+    } else {
+        // Real alarms always take precedence over any open preview window.
+        if let Some(existing_preview) = app.get_webview_window(ALARM_PREVIEW_LABEL) {
+            let _ = existing_preview.close();
+        }
+        if let Some(existing) = app.get_webview_window(ALARM_POPUP_LABEL) {
+            let _ = existing.unminimize();
+            let _ = existing.show();
+            let _ = existing.set_focus();
+            return Ok(());
+        }
+        lock.allow_close.store(false, Ordering::SeqCst);
     }
 
-    let is_preview = scheduled_for.as_deref().filter(|s| !s.is_empty()).is_none();
-    lock.allow_close.store(is_preview, Ordering::SeqCst);
-
+    let label = if is_preview {
+        ALARM_PREVIEW_LABEL
+    } else {
+        ALARM_POPUP_LABEL
+    };
     let route = match scheduled_for.as_deref().filter(|s| !s.is_empty()) {
         Some(slot) => format!("index.html?window=popup&id={template_id}&scheduledFor={slot}"),
         None => format!("index.html?window=popup&id={template_id}"),
     };
-    let allow_close = lock.allow_close.clone();
 
-    let popup = WebviewWindowBuilder::new(app, "alarm-popup", WebviewUrl::App(route.into()))
+    let popup = WebviewWindowBuilder::new(app, label, WebviewUrl::App(route.into()))
         .title(format!("Daily Survey — {time_label}"))
         .inner_size(640.0, 640.0)
         .resizable(false)
@@ -81,13 +110,16 @@ pub fn show_alert_window(
         .build()
         .map_err(|err| err.to_string())?;
 
-    popup.on_window_event(move |event| {
-        if let WindowEvent::CloseRequested { api, .. } = event {
-            if !allow_close.load(Ordering::SeqCst) {
-                api.prevent_close();
+    if !is_preview {
+        let allow_close = lock.allow_close.clone();
+        popup.on_window_event(move |event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if !allow_close.load(Ordering::SeqCst) {
+                    api.prevent_close();
+                }
             }
-        }
-    });
+        });
+    }
 
     Ok(())
 }
@@ -105,6 +137,7 @@ fn open_alarm_popup(
 #[tauri::command]
 fn dismiss_alarm_popup(
     app: AppHandle,
+    window: tauri::WebviewWindow,
     db: State<'_, DbState>,
     lock: State<'_, AlarmPopupLock>,
     action: String,
@@ -113,6 +146,8 @@ fn dismiss_alarm_popup(
     checked_items: Option<Vec<AlarmTodoDto>>,
     note: Option<String>,
 ) -> Result<(), String> {
+    let is_preview_window = window.label() == ALARM_PREVIEW_LABEL;
+
     if let Some(slot) = scheduled_for.as_deref().filter(|s| !s.is_empty()) {
         let mut conn =
             db.0.lock()
@@ -120,11 +155,25 @@ fn dismiss_alarm_popup(
 
         match action.as_str() {
             "complete" => {
+                let effective_slot = if is_preview_window {
+                    use chrono::Datelike;
+                    let template = repository::get_alarm_template(&mut conn, &template_id)?
+                        .ok_or_else(|| "Alarm template not found".to_string())?;
+                    let now_local = Local::now().naive_local();
+                    if !template.is_enabled
+                        || !scheduler::matches_weekday(&template.weekdays, now_local.weekday())
+                    {
+                        return Err("Alarm is not active for today".to_string());
+                    }
+                    scheduler::slot_key(now_local, &template.alarm_time)
+                } else {
+                    slot.to_string()
+                };
                 repository::create_schedule_response(
                     &mut conn,
                     CreateScheduleResponseInput {
                         template_id: template_id.clone(),
-                        scheduled_for: slot.to_string(),
+                        scheduled_for: effective_slot,
                         checked_items: checked_items.unwrap_or_default(),
                         status: Some("completed".to_string()),
                         note,
@@ -132,7 +181,7 @@ fn dismiss_alarm_popup(
                 )?;
                 let _ = repository::resolve_active_snoozes_for_template(&mut conn, &template_id)?;
             }
-            "snooze" => {
+            "snooze" if !is_preview_window => {
                 let template = repository::get_alarm_template(&mut conn, &template_id)?
                     .ok_or_else(|| "Alarm template not found".to_string())?;
                 let snooze_minutes = template
@@ -163,10 +212,10 @@ fn dismiss_alarm_popup(
         }
     }
 
-    lock.allow_close.store(true, Ordering::SeqCst);
-    if let Some(popup) = app.get_webview_window("alarm-popup") {
-        popup.close().map_err(|err| err.to_string())?;
+    if !is_preview_window {
+        lock.allow_close.store(true, Ordering::SeqCst);
     }
+    window.close().map_err(|err| err.to_string())?;
     Ok(())
 }
 

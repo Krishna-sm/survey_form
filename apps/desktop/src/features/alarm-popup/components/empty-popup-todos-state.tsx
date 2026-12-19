@@ -66,7 +66,7 @@ export function EmptyPopupTodosState({
         </Typography>
         <Typography variant="body-sm" tone="muted">
           {isPreview
-            ? "Use Close or slide Complete to dismiss this preview."
+            ? "Close this window or slide Complete to dismiss this preview."
             : "Use Snooze or slide Complete to dismiss this alarm."}
         </Typography>
       </div>
