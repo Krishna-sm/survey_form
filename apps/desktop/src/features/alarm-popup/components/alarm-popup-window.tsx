@@ -23,10 +23,9 @@ export function AlarmPopupWindow({
   payload,
   onDismissed,
 }: AlarmPopupWindowProps) {
-  const { checkedIds, toggleTodo, snooze, complete } = useAlarmPopup(
-    payload,
-    onDismissed,
-  );
+  const { checkedIds, dismissedAction, toggleTodo, snooze, complete } =
+    useAlarmPopup(payload, onDismissed);
+  const isDismissing = dismissedAction !== null;
 
   return (
     <main className="flex h-screen flex-col gap-6 bg-surface p-8 text-on-surface">
@@ -42,6 +41,7 @@ export function AlarmPopupWindow({
           variant="tonal"
           size="sm"
           className="shrink-0"
+          disabled={isDismissing}
           onClick={() => void snooze()}
         >
           <Button.Icon name="clock" />
@@ -81,7 +81,11 @@ export function AlarmPopupWindow({
       )}
 
       <footer className="w-full pt-2">
-        <SlideToComplete label="Complete" onComplete={() => void complete()} />
+        <SlideToComplete
+          label="Complete"
+          disabled={isDismissing}
+          onComplete={() => void complete()}
+        />
       </footer>
     </main>
   );

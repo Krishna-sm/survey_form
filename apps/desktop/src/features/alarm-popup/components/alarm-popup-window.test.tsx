@@ -1,12 +1,20 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { dismissAlarmPopup } from "../api/alarm-popup-api";
 import { AlarmPopupWindow } from "./alarm-popup-window";
+
+vi.mock("../api/alarm-popup-api", () => ({
+  dismissAlarmPopup: vi.fn(),
+}));
+
+const mockedDismissAlarmPopup = vi.mocked(dismissAlarmPopup);
 
 const PAYLOAD = {
   templateId: "tpl-meeting-11am",
   timeLabel: "10:45 AM",
   snoozeMinutes: 10,
+  scheduledFor: "2026-12-19T10:45",
   todos: [
     { id: "t1", label: "Pitch" },
     { id: "t2", label: "Pen" },
@@ -15,8 +23,21 @@ const PAYLOAD = {
   ],
 };
 
+function createDeferred<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
+
 describe("AlarmPopupWindow", () => {
-  it("renders single-line time, snooze, background-free todos with strikethrough, and Complete slider", async () => {
+  beforeEach(() => {
+    mockedDismissAlarmPopup.mockReset();
+    mockedDismissAlarmPopup.mockResolvedValue(undefined);
+  });
+
+  it("renders single-line time, background-free todos with strikethrough, and snoozes", async () => {
     const user = userEvent.setup();
     const onDismissed = vi.fn();
 
@@ -34,11 +55,46 @@ describe("AlarmPopupWindow", () => {
 
     await user.click(screen.getByRole("button", { name: "Snooze 10 Min" }));
     expect(onDismissed).toHaveBeenCalledWith("snooze", ["t2"]);
+  });
+
+  it("completes alarm popup via Complete slider keyboard activation", async () => {
+    const user = userEvent.setup();
+    const onDismissed = vi.fn();
+
+    render(<AlarmPopupWindow payload={PAYLOAD} onDismissed={onDismissed} />);
+
+    await user.click(screen.getByRole("checkbox", { name: "Pen" }));
 
     const sliderHandle = screen.getByRole("button", { name: "Complete" });
     sliderHandle.focus();
     await user.keyboard("{Enter}");
     expect(onDismissed).toHaveBeenCalledWith("complete", ["t2"]);
+  });
+
+  it("disables Snooze and Complete controls while dismissal is in flight", async () => {
+    const deferred = createDeferred<void>();
+    mockedDismissAlarmPopup.mockReturnValueOnce(deferred.promise);
+    const user = userEvent.setup();
+    const onDismissed = vi.fn();
+
+    render(<AlarmPopupWindow payload={PAYLOAD} onDismissed={onDismissed} />);
+
+    const snoozeButton = screen.getByRole("button", { name: "Snooze 10 Min" });
+    const sliderHandle = screen.getByRole("button", { name: "Complete" });
+
+    await user.click(snoozeButton);
+
+    expect(snoozeButton).toBeDisabled();
+    expect(sliderHandle).toBeDisabled();
+
+    await user.click(snoozeButton);
+    sliderHandle.focus();
+    await user.keyboard("{Enter}");
+
+    deferred.resolve();
+    await waitFor(() => expect(onDismissed).toHaveBeenCalledTimes(1));
+    expect(mockedDismissAlarmPopup).toHaveBeenCalledTimes(1);
+    expect(onDismissed).toHaveBeenCalledWith("snooze", []);
   });
 
   it("shows empty checklist illustration when todos is empty", () => {
