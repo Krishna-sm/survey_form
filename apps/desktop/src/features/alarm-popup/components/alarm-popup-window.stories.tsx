@@ -47,3 +47,19 @@ export const EmptyChecklist: Story = {
     />
   ),
 };
+
+export const NoSnooze: Story = {
+  render: () => (
+    <AlarmPopupWindow
+      payload={{
+        templateId: "tpl-no-snooze",
+        timeLabel: "08:00 AM",
+        snoozeMinutes: null,
+        todos: [
+          { id: "todo-water", label: "Water" },
+          { id: "todo-journal", label: "Journal" },
+        ],
+      }}
+    />
+  ),
+};

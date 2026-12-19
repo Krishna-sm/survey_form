@@ -134,12 +134,15 @@ fn dismiss_alarm_popup(
             "snooze" => {
                 let template = repository::get_alarm_template(&mut conn, &template_id)?
                     .ok_or_else(|| "Alarm template not found".to_string())?;
+                let snooze_minutes = template
+                    .snooze_minutes
+                    .ok_or_else(|| "Snooze is disabled for this alarm".to_string())?;
                 let _ = repository::resolve_active_snoozes_for_template(&mut conn, &template_id)?;
                 let created = repository::create_snooze(
                     &mut conn,
                     CreateSnoozeInput {
                         template_id: template.id,
-                        snooze_minutes: template.snooze_minutes,
+                        snooze_minutes,
                     },
                 )?;
                 let settings = repository::get_app_settings(&mut conn)?;

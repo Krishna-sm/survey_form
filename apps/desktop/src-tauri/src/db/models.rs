@@ -22,7 +22,7 @@ pub struct AlarmTodoInput {
 pub struct AlarmTemplateDto {
     pub id: String,
     pub alarm_time: String,
-    pub snooze_minutes: i32,
+    pub snooze_minutes: Option<i32>,
     pub is_enabled: bool,
     pub weekdays: Vec<String>,
     pub todos: Vec<AlarmTodoDto>,
@@ -34,7 +34,7 @@ pub struct AlarmTemplateDto {
 #[serde(rename_all = "camelCase")]
 pub struct CreateAlarmTemplateInput {
     pub alarm_time: String,
-    pub snooze_minutes: i32,
+    pub snooze_minutes: Option<i32>,
     pub is_enabled: Option<bool>,
     pub weekdays: Option<Vec<String>>,
     pub todos: Option<Vec<AlarmTodoInput>>,
@@ -45,7 +45,7 @@ pub struct CreateAlarmTemplateInput {
 pub struct UpdateAlarmTemplateInput {
     pub id: String,
     pub alarm_time: String,
-    pub snooze_minutes: i32,
+    pub snooze_minutes: Option<i32>,
     pub is_enabled: Option<bool>,
     pub weekdays: Vec<String>,
     pub todos: Vec<AlarmTodoInput>,
@@ -111,7 +111,7 @@ pub struct CreateSnoozeInput {
 pub struct AlarmTemplateRow {
     pub id: String,
     pub alarm_time: String,
-    pub snooze_minutes: i32,
+    pub snooze_minutes: Option<i32>,
     pub is_enabled: bool,
     pub weekdays_json: String,
     pub todos_json: String,
@@ -124,7 +124,7 @@ pub struct AlarmTemplateRow {
 pub struct NewAlarmTemplateRow {
     pub id: String,
     pub alarm_time: String,
-    pub snooze_minutes: i32,
+    pub snooze_minutes: Option<i32>,
     pub is_enabled: bool,
     pub weekdays_json: String,
     pub todos_json: String,
@@ -136,7 +136,6 @@ pub struct NewAlarmTemplateRow {
 #[diesel(table_name = alarm_templates)]
 pub struct UpdateAlarmTemplateRow {
     pub alarm_time: String,
-    pub snooze_minutes: i32,
     pub is_enabled: Option<bool>,
     pub weekdays_json: String,
     pub todos_json: String,

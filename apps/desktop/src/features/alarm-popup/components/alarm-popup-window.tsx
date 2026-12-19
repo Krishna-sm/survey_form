@@ -49,16 +49,18 @@ export function AlarmPopupWindow({
         >
           {payload.timeLabel}
         </Typography>
-        <Button.Root
-          variant="tonal"
-          size="sm"
-          className="shrink-0"
-          disabled={isDismissing}
-          onClick={() => void snooze()}
-        >
-          <Button.Icon name="clock" />
-          <Button.Label>Snooze {payload.snoozeMinutes} Min</Button.Label>
-        </Button.Root>
+        {payload.snoozeMinutes !== null ? (
+          <Button.Root
+            variant="tonal"
+            size="sm"
+            className="shrink-0"
+            disabled={isDismissing}
+            onClick={() => void snooze()}
+          >
+            <Button.Icon name="clock" />
+            <Button.Label>Snooze {payload.snoozeMinutes} Min</Button.Label>
+          </Button.Root>
+        ) : null}
       </header>
 
       {payload.todos.length === 0 ? (

@@ -19,10 +19,9 @@ test.describe("Templates Window (Storybook Web)", () => {
 
     await page.getByRole("button", { name: "Add New" }).click();
     await expect(page.getByText("Add Alarm")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
-
-    await page.getByRole("radio", { name: "10 min" }).click();
+    await expect(page.getByRole("radio", { name: "None" })).toBeChecked();
     await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
+
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(page.getByText("Add Alarm")).toBeHidden();

@@ -36,7 +36,7 @@ export function useAlarmPopup(
   }, []);
 
   const snooze = useCallback(async () => {
-    if (isDismissingRef.current) return;
+    if (isDismissingRef.current || payload.snoozeMinutes === null) return;
     isDismissingRef.current = true;
     setDismissedAction("snooze");
     try {
@@ -49,7 +49,13 @@ export function useAlarmPopup(
       setDismissedAction(null);
       throw error;
     }
-  }, [checkedIds, onDismissed, payload.scheduledFor, payload.templateId]);
+  }, [
+    checkedIds,
+    onDismissed,
+    payload.scheduledFor,
+    payload.snoozeMinutes,
+    payload.templateId,
+  ]);
 
   const complete = useCallback(async () => {
     if (isDismissingRef.current) return;

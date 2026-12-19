@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AlarmEditorDialog } from "./alarm-editor-dialog";
 
 describe("AlarmEditorDialog", () => {
-  it("defaults alarm time to current time, keeps snooze/todos empty until selected, and saves", async () => {
+  it("defaults alarm time to current time, defaults snooze to None, allows saving, and saves selected options", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     const expectedTime = formatDateInput(
@@ -30,7 +30,8 @@ describe("AlarmEditorDialog", () => {
     expect(
       screen.getByRole("button", { name: "Alarm Time" }),
     ).toHaveTextContent(expectedTime);
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "None" })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: "Alarm Time" }));
     await user.click(screen.getByRole("button", { name: "Hour 11" }));
@@ -56,7 +57,7 @@ describe("AlarmEditorDialog", () => {
     );
   });
 
-  it("starts with no default checklist items and allows saving with an empty checklist", async () => {
+  it("starts with no default checklist items and allows saving without snooze or checklist", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
 
@@ -70,9 +71,7 @@ describe("AlarmEditorDialog", () => {
     );
 
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
-
-    await user.click(screen.getByRole("radio", { name: "10 min" }));
+    expect(screen.getByRole("radio", { name: "None" })).toBeChecked();
 
     const saveButton = screen.getByRole("button", { name: "Save" });
     expect(saveButton).toBeEnabled();
@@ -80,9 +79,42 @@ describe("AlarmEditorDialog", () => {
     await user.click(saveButton);
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
-        snoozeMinutes: 10,
+        snoozeMinutes: null,
         weekdays: ["mon", "tue", "wed", "thu", "fri", "sat"],
         todos: [],
+      }),
+    );
+  });
+
+  it("allows clearing snooze back to None after selecting a duration", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    render(
+      <AlarmEditorDialog
+        open
+        initialTemplate={{
+          id: "tpl-edit",
+          alarmTime: "09:15",
+          snoozeMinutes: 10,
+          isEnabled: true,
+          weekdays: ["mon"],
+          todos: [],
+        }}
+        onClose={() => {}}
+        onSave={onSave}
+      />,
+    );
+
+    expect(screen.getByRole("radio", { name: "10 min" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "None" }));
+    expect(screen.getByRole("radio", { name: "None" })).toBeChecked();
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "tpl-edit",
+        snoozeMinutes: null,
       }),
     );
   });

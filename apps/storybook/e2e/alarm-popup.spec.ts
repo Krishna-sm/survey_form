@@ -61,4 +61,15 @@ test.describe("Alarm Popup Window (Storybook Web)", () => {
     ).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Note" })).toBeVisible();
   });
+
+  test("hides Snooze button when snooze is disabled", async ({ page }) => {
+    await page.goto(
+      "/iframe.html?id=desktop-alarms-alert-window--no-snooze&viewMode=story",
+    );
+
+    await expect(page.getByRole("heading", { name: "08:00 AM" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Snooze/i })).toHaveCount(0);
+    await expect(page.getByRole("checkbox", { name: "Water" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Complete" })).toBeVisible();
+  });
 });

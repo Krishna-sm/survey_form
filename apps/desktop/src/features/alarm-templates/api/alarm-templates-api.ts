@@ -19,6 +19,7 @@ export function isTauriRuntime(): boolean {
 function normalizeStoredTemplate(item: AlarmTemplateItem): AlarmTemplateItem {
   return {
     ...item,
+    snoozeMinutes: item.snoozeMinutes ?? null,
     weekdays: normalizeWeekdays(item.weekdays),
   };
 }
