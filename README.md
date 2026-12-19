@@ -15,9 +15,9 @@ Pre-built installers, release versions, SHA-256 checksums, and tagged source arc
 | Source   | Tagged snapshot                       | `.zip` / `.tar.gz`    | [All Releases](https://github.com/Krishna-sm/survey_form/releases)           |
 
 > [!NOTE]
-> Preview releases are currently unsigned:
+> Preview releases are currently not notarized with a paid Apple Developer ID / Windows certificate:
 >
-> - **macOS**: right-click **Daily Survey.app** -> **Open**, or allow in **System Settings -> Privacy & Security**.
+> - **macOS**: drag **Daily Survey** to **Applications**. If Gatekeeper blocks opening, go to **System Settings -> Privacy & Security -> Open Anyway**, or run `xattr -cr "/Applications/Daily Survey.app"` once in Terminal.
 > - **Windows**: in SmartScreen, click **More info -> Run anyway**.
 
 ## Story

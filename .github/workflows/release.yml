@@ -163,8 +163,8 @@ jobs:
 
           ### Verification & First Launch
           - Verify downloads with \`SHA256SUMS.txt\`.
-          - Unsigned preview builds:
-            - **macOS**: if Gatekeeper warns about an unidentified developer, right-click **Daily Survey.app** -> **Open**, or allow it under **System Settings -> Privacy & Security**.
+          - Unsigned / non-notarized preview builds:
+            - **macOS**: drag **Daily Survey** to **Applications**. If Gatekeeper warns, allow it in **System Settings -> Privacy & Security -> Open Anyway** or run \`xattr -cr "/Applications/Daily Survey.app"\` once in Terminal.
             - **Windows**: if SmartScreen prompts, choose **More info -> Run anyway**.
           EOF
 

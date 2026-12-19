@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { APP_VERSION } from "../../../utils/app-metadata";
 import { SettingsWindow } from "./settings-window";
 
 describe("SettingsWindow", () => {
@@ -65,6 +66,6 @@ describe("SettingsWindow", () => {
     await user.click(screen.getByRole("button", { name: "Remove Notebook" }));
     expect(screen.queryByText("Notebook")).not.toBeInTheDocument();
 
-    expect(screen.getByText("v0.1.0")).toBeInTheDocument();
+    expect(screen.getByText(APP_VERSION)).toBeInTheDocument();
   });
 });
