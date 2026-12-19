@@ -66,6 +66,7 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ steps.version.outputs.tag_name }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -136,13 +137,14 @@ jobs:
       - name: Generate SHA-256 checksums and finalize release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ needs.prepare.outputs.tag_name }}
           VERSION: ${{ needs.prepare.outputs.version }}
           IS_DRAFT: ${{ needs.prepare.outputs.is_draft }}
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          gh release download "$TAG_NAME" --dir release-assets --pattern '*.dmg' --pattern '*.exe' --pattern '*.msi' --clobber
+          gh release download "$TAG_NAME" --dir release-assets --pattern '*.dmg' --pattern '*.app.tar.gz' --pattern '*.exe' --pattern '*.msi' --clobber
 
           (
             cd release-assets
