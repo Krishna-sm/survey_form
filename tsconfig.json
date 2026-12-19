@@ -1,7 +1,6 @@
 {
   "files": [],
   "references": [
-    { "path": "./packages/types" },
     { "path": "./packages/lib" },
     { "path": "./packages/ui" },
     { "path": "./apps/desktop" },

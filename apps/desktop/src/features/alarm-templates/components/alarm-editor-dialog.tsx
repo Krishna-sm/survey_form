@@ -1,9 +1,19 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { type Weekday, getCurrentTime } from "@survey-form/lib/date";
-import { Button, Icon, Radio, TimePicker, Typography } from "@survey-form/ui";
+import {
+  Button,
+  IconButton,
+  Radio,
+  TimePicker,
+  Typography,
+} from "@survey-form/ui";
 import { type FormEvent, useEffect, useState } from "react";
+import { ChecklistInputList } from "../../../components/checklist-input-list";
 import { createId } from "../../../utils/id";
-import type { SnoozeOption } from "../../alarm-settings/types/alarm-settings";
+import {
+  SNOOZE_OPTIONS,
+  type SnoozeOption,
+} from "../../alarm-settings/types/alarm-settings";
 import {
   type AlarmTemplateDraft,
   type AlarmTemplateItem,
@@ -22,7 +32,6 @@ export interface AlarmEditorDialogProps {
   onDelete?: (id: string) => void;
 }
 
-const SNOOZE_OPTIONS = [5, 10, 15] as const;
 const EMPTY_NOTES: AlarmTodo[] = [];
 
 export function AlarmEditorDialog({
@@ -40,7 +49,6 @@ export function AlarmEditorDialog({
     ...DEFAULT_REPEAT_DAYS,
   ]);
   const [todos, setTodos] = useState<AlarmTodo[]>([]);
-  const [newTodoLabel, setNewTodoLabel] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -54,14 +62,10 @@ export function AlarmEditorDialog({
         ? initialTemplate.todos
         : defaultNotes.map((item) => ({ id: createId(), label: item.label })),
     );
-    setNewTodoLabel("");
   }, [defaultNotes, defaultSnoozeMinutes, initialTemplate, open]);
 
-  const addTodo = () => {
-    const trimmed = newTodoLabel.trim();
-    if (!trimmed) return;
-    setTodos((prev) => [...prev, { id: createId(), label: trimmed }]);
-    setNewTodoLabel("");
+  const addTodo = (label: string) => {
+    setTodos((prev) => [...prev, { id: createId(), label }]);
   };
 
   const removeTodo = (id: string) => {
@@ -98,18 +102,17 @@ export function AlarmEditorDialog({
               <Dialog.Title className="text-lg font-medium">
                 {initialTemplate ? "Edit Alarm" : "Add Alarm"}
               </Dialog.Title>
-              <Button.Root
+              <IconButton
                 type="button"
-                variant="text"
+                icon="x"
+                iconSize="sm"
                 size="sm"
                 onClick={onClose}
                 aria-label="Close"
-              >
-                <Button.Icon name="x" size="sm" />
-              </Button.Root>
+              />
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pr-1">
+            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto scrollbar-none">
               <div className="space-y-1.5">
                 <Typography variant="label-md" tone="muted">
                   Alarm Time
@@ -160,50 +163,12 @@ export function AlarmEditorDialog({
                 <Typography variant="label-md" tone="muted">
                   Checklist
                 </Typography>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={newTodoLabel}
-                    onChange={(e) => setNewTodoLabel(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        addTodo();
-                      }
-                    }}
-                    placeholder="Add item"
-                    aria-label="Checklist item"
-                    className="min-w-0 flex-1 rounded-2xl border border-outline-variant bg-surface-container px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
-                  />
-                  <Button.Root
-                    type="button"
-                    variant="tonal"
-                    size="md"
-                    onClick={addTodo}
-                  >
-                    <Button.Icon name="plus" />
-                    <Button.Label>Add</Button.Label>
-                  </Button.Root>
-                </div>
-
-                <ul className="space-y-2 pt-1">
-                  {todos.map((todo) => (
-                    <li
-                      key={todo.id}
-                      className="flex items-center justify-between rounded-xl bg-surface-container px-3 py-1.5"
-                    >
-                      <Typography variant="body-md">{todo.label}</Typography>
-                      <button
-                        type="button"
-                        onClick={() => removeTodo(todo.id)}
-                        aria-label={`Remove ${todo.label}`}
-                        className="cursor-pointer rounded-full p-1 text-on-surface-variant transition-colors hover:bg-surface-high hover:text-error"
-                      >
-                        <Icon name="trash" size="xs" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <ChecklistInputList
+                  items={todos}
+                  onAdd={addTodo}
+                  onRemove={removeTodo}
+                  itemClassName="px-3 py-1.5"
+                />
               </div>
             </div>
 

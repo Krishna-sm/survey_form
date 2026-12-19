@@ -1,5 +1,5 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { Activity, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
 function TooltipProvider({
@@ -47,13 +47,13 @@ function TooltipContent({
           {...rest}
         >
           {children}
-          {withArrow ? (
+          <Activity mode={withArrow ? "visible" : "hidden"}>
             <BaseTooltip.Arrow className="fill-inverse-surface data-[side=bottom]:-top-1 data-[side=top]:-bottom-1 data-[side=left]:-right-1 data-[side=right]:-left-1">
               <svg width="10" height="5" viewBox="0 0 10 5" aria-hidden="true">
                 <path d="M0 0L5 5L10 0H0Z" />
               </svg>
             </BaseTooltip.Arrow>
-          ) : null}
+          </Activity>
         </BaseTooltip.Popup>
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>

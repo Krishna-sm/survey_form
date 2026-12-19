@@ -1,3 +1,35 @@
 @import "tailwindcss";
 @import "../../../packages/ui/src/tokens/tokens.css";
 @source "../../../packages/ui/src";
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"],
+  .select-text {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+}

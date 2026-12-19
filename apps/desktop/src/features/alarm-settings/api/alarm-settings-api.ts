@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { createId } from "../../../utils/id";
-import { isTauriRuntime } from "../../alarm-templates/api/alarm-templates-api";
+import { isTauriRuntime } from "../../../utils/runtime";
 import {
   type AppearanceMode,
   type AppSettings,
@@ -9,6 +9,7 @@ import {
 } from "../types/alarm-settings";
 
 const STORAGE_KEY = "daily-survey.app-settings.v1";
+const THEME_CACHE_KEY = "daily-survey.theme-mode.v1";
 
 function isAppearanceMode(value: unknown): value is AppearanceMode {
   return value === "system" || value === "light" || value === "dark";
@@ -58,15 +59,32 @@ export function resolveAppliedTheme(mode: AppearanceMode): "light" | "dark" {
     : "light";
 }
 
-/** Apply light or dark theme tokens on the document root element. */
+/** Apply light or dark theme tokens on the document root element and cache mode for fast first paint. */
 export function applyAppearance(mode: AppearanceMode): "light" | "dark" {
   const resolved = resolveAppliedTheme(mode);
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(THEME_CACHE_KEY, mode);
+    } catch {
+      // Ignore storage quota or privacy-mode errors.
+    }
+  }
   if (typeof document !== "undefined") {
     const root = document.documentElement;
     root.setAttribute("data-theme", resolved);
     root.classList.toggle("dark", resolved === "dark");
   }
   return resolved;
+}
+
+export function loadCachedAppearance(): AppearanceMode | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const cached = window.localStorage.getItem(THEME_CACHE_KEY);
+    return isAppearanceMode(cached) ? cached : null;
+  } catch {
+    return null;
+  }
 }
 
 export function loadAppSettings(): AppSettings {

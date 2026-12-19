@@ -1,4 +1,4 @@
-import { Button, Typography } from "@survey-form/ui";
+import { Button, EmptyState } from "@survey-form/ui";
 
 export interface EmptyAlarmsStateProps {
   onAddNew: () => void;
@@ -7,12 +7,10 @@ export interface EmptyAlarmsStateProps {
 /** Material 3 empty-state illustration with primary CTA when no alarms exist. */
 export function EmptyAlarmsState({ onAddNew }: EmptyAlarmsStateProps) {
   return (
-    <section
-      aria-label="Empty alarms"
-      className="flex flex-1 flex-col items-center justify-center gap-5 text-center"
-    >
-      <div className="relative flex size-36 items-center justify-center rounded-full bg-primary-container/50">
-        <svg viewBox="0 0 120 120" fill="none" className="size-24">
+    <EmptyState
+      ariaLabel="Empty alarms"
+      illustration={
+        <svg role="img" viewBox="0 0 120 120" fill="none" className="size-24">
           <title>No alarms illustration</title>
           <circle
             cx="60"
@@ -57,21 +55,15 @@ export function EmptyAlarmsState({ onAddNew }: EmptyAlarmsStateProps) {
             strokeLinecap="round"
           />
         </svg>
-      </div>
-
-      <div className="max-w-xs space-y-1.5">
-        <Typography as="h2" variant="title-lg">
-          No alarms yet
-        </Typography>
-        <Typography variant="body-md" tone="muted">
-          Create an alarm to show your daily checklist on schedule.
-        </Typography>
-      </div>
-
-      <Button.Root variant="filled" size="lg" onClick={onAddNew}>
-        <Button.Icon name="plus" />
-        <Button.Label>Add New</Button.Label>
-      </Button.Root>
-    </section>
+      }
+      title="No alarms yet"
+      description="Create an alarm to show your daily checklist on schedule."
+      action={
+        <Button.Root variant="filled" size="lg" onClick={onAddNew}>
+          <Button.Icon name="plus" />
+          <Button.Label>Add New</Button.Label>
+        </Button.Root>
+      }
+    />
   );
 }

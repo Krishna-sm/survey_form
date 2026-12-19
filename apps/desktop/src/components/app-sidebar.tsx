@@ -5,7 +5,7 @@ import {
   Typography,
   cn,
 } from "@survey-form/ui";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import appIconUrl from "../assets/app-icon.png";
 
 export type AppSection = "alarms" | "history" | "settings";
@@ -95,7 +95,7 @@ export function AppSidebar({
             </Tooltip.Content>
           </Tooltip.Root>
 
-          {!collapsed ? (
+          <Activity mode={!collapsed ? "visible" : "hidden"}>
             <Typography
               as="span"
               variant="title-md"
@@ -103,7 +103,7 @@ export function AppSidebar({
             >
               Daily Survey
             </Typography>
-          ) : null}
+          </Activity>
         </div>
 
         <nav
@@ -140,7 +140,9 @@ export function AppSidebar({
                       : "text-on-surface-variant"
                   }
                 />
-                {!collapsed ? <Button.Label>{item.label}</Button.Label> : null}
+                <Activity mode={!collapsed ? "visible" : "hidden"}>
+                  <Button.Label>{item.label}</Button.Label>
+                </Activity>
               </Button.Root>
             );
 
