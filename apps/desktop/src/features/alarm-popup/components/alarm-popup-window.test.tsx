@@ -134,4 +134,31 @@ describe("AlarmPopupWindow", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Note" })).toBeInTheDocument();
   });
+
+  it("hides the Snooze button when snoozeMinutes is null", async () => {
+    const user = userEvent.setup();
+    const onDismissed = vi.fn();
+
+    render(
+      <AlarmPopupWindow
+        payload={{
+          templateId: "tpl-no-snooze",
+          timeLabel: "08:00 AM",
+          snoozeMinutes: null,
+          todos: [{ id: "t1", label: "Water" }],
+        }}
+        onDismissed={onDismissed}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: /Snooze/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Water" })).toBeInTheDocument();
+
+    const sliderHandle = screen.getByRole("button", { name: "Complete" });
+    sliderHandle.focus();
+    await user.keyboard("{Enter}");
+    expect(onDismissed).toHaveBeenCalledWith("complete", [], undefined);
+  });
 });

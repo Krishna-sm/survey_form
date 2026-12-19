@@ -68,11 +68,11 @@ export function AlarmEditorDialog({
     setTodos((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const canSave = Boolean(alarmTime) && snoozeMinutes !== null;
+  const canSave = Boolean(alarmTime);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!canSave || snoozeMinutes === null) return;
+    if (!canSave) return;
     onSave({
       id: initialTemplate?.id,
       alarmTime,
@@ -130,11 +130,21 @@ export function AlarmEditorDialog({
                   Snooze Duration
                 </Typography>
                 <Radio.Group
-                  value={snoozeMinutes === null ? "" : String(snoozeMinutes)}
-                  onValueChange={(val) => setSnoozeMinutes(Number(val))}
+                  value={
+                    snoozeMinutes === null ? "none" : String(snoozeMinutes)
+                  }
+                  onValueChange={(val) =>
+                    setSnoozeMinutes(val === "none" ? null : Number(val))
+                  }
                   className="flex-row flex-wrap gap-4"
                   aria-label="Snooze Duration"
                 >
+                  <Radio.Field>
+                    <Radio.Item value="none">
+                      <Radio.Indicator />
+                    </Radio.Item>
+                    <Radio.Label>None</Radio.Label>
+                  </Radio.Field>
                   {SNOOZE_OPTIONS.map((mins) => (
                     <Radio.Field key={mins}>
                       <Radio.Item value={String(mins)}>

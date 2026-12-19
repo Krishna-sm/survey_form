@@ -2,7 +2,7 @@ diesel::table! {
     alarm_templates (id) {
         id -> Text,
         alarm_time -> Text,
-        snooze_minutes -> Integer,
+        snooze_minutes -> Nullable<Integer>,
         is_enabled -> Bool,
         weekdays_json -> Text,
         todos_json -> Text,

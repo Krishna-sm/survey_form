@@ -5,7 +5,7 @@ export type AlarmDismissAction = "snooze" | "complete";
 export interface AlarmPopupPayload {
   templateId: string;
   timeLabel: string;
-  snoozeMinutes: number;
+  snoozeMinutes: number | null;
   todos: AlarmTodo[];
   scheduledFor?: string;
 }

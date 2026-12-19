@@ -101,7 +101,6 @@ pub fn update_alarm_template(
     let todos = normalize_todos(input.todos);
     let changeset = UpdateAlarmTemplateRow {
         alarm_time: input.alarm_time,
-        snooze_minutes: input.snooze_minutes,
         is_enabled: input.is_enabled,
         weekdays_json: serde_json::to_string(&input.weekdays).map_err(|e| e.to_string())?,
         todos_json: serde_json::to_string(&todos).map_err(|e| e.to_string())?,
@@ -109,7 +108,10 @@ pub fn update_alarm_template(
     };
 
     let updated = diesel::update(alarm_templates::table.find(&input.id))
-        .set(&changeset)
+        .set((
+            &changeset,
+            alarm_templates::snooze_minutes.eq(input.snooze_minutes),
+        ))
         .returning(AlarmTemplateRow::as_returning())
         .get_result(conn)
         .map_err(|err| err.to_string())?;
@@ -488,7 +490,7 @@ mod tests {
             &mut conn,
             CreateAlarmTemplateInput {
                 alarm_time: "10:45".to_string(),
-                snooze_minutes: 10,
+                snooze_minutes: Some(10),
                 is_enabled: Some(true),
                 weekdays: Some(vec!["mon".to_string(), "tue".to_string()]),
                 todos: Some(vec![
@@ -524,7 +526,7 @@ mod tests {
             UpdateAlarmTemplateInput {
                 id: created.id.clone(),
                 alarm_time: "11:00".to_string(),
-                snooze_minutes: 5,
+                snooze_minutes: Some(5),
                 is_enabled: Some(true),
                 weekdays: vec!["fri".to_string()],
                 todos: vec![AlarmTodoInput {
@@ -535,9 +537,24 @@ mod tests {
         )
         .expect("update");
         assert_eq!(updated.alarm_time, "11:00");
-        assert_eq!(updated.snooze_minutes, 5);
+        assert_eq!(updated.snooze_minutes, Some(5));
         assert_eq!(updated.todos[0].id, created.todos[0].id);
         assert_eq!(updated.todos[0].label, "Pitch deck");
+
+        let cleared_snooze = update_alarm_template(
+            &mut conn,
+            UpdateAlarmTemplateInput {
+                id: created.id.clone(),
+                alarm_time: "11:00".to_string(),
+                snooze_minutes: None,
+                is_enabled: None,
+                weekdays: vec!["fri".to_string()],
+                todos: vec![],
+            },
+        )
+        .expect("clear snooze");
+        assert_eq!(cleared_snooze.snooze_minutes, None);
+        assert!(cleared_snooze.is_enabled);
 
         let listed = list_alarm_templates(&mut conn).expect("list");
         assert_eq!(listed.len(), 1);
@@ -559,7 +576,7 @@ mod tests {
             &mut conn,
             CreateAlarmTemplateInput {
                 alarm_time: "09:30".to_string(),
-                snooze_minutes: 10,
+                snooze_minutes: Some(10),
                 is_enabled: None,
                 weekdays: None,
                 todos: None,
@@ -718,7 +735,7 @@ mod tests {
             &mut conn,
             CreateAlarmTemplateInput {
                 alarm_time: "09:30".to_string(),
-                snooze_minutes: 10,
+                snooze_minutes: Some(10),
                 is_enabled: Some(true),
                 weekdays: None,
                 todos: None,
@@ -853,5 +870,79 @@ mod tests {
             raw_dup.is_err(),
             "unique index should reject duplicate slot"
         );
+    }
+
+    #[test]
+    fn nullable_snooze_migration_preserves_parent_and_child_rows() {
+        use diesel::connection::SimpleConnection;
+
+        let mut conn =
+            SqliteConnection::establish(":memory:").expect("Failed to open in-memory SQLite");
+        conn.batch_execute("PRAGMA foreign_keys = ON;")
+            .expect("enable foreign keys");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261218000001_init_alarm_tables/up.sql"
+        ))
+        .expect("init alarm tables");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261218000002_add_app_settings/up.sql"
+        ))
+        .expect("add app settings");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261218000003_add_install_state/up.sql"
+        ))
+        .expect("add install state");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261219000001_drop_install_state/up.sql"
+        ))
+        .expect("drop install state");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261219000002_unique_schedule_response_slot/up.sql"
+        ))
+        .expect("apply unique migration");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261219000003_add_schedule_response_note/up.sql"
+        ))
+        .expect("apply note migration");
+
+        conn.batch_execute(
+            "INSERT INTO alarm_templates (id, alarm_time, snooze_minutes, is_enabled, weekdays_json, todos_json, created_at, updated_at)
+             VALUES ('tpl-keep', '09:30', 10, 1, '[]', '[]', '2026-12-18T00:00:00Z', '2026-12-18T00:00:00Z');
+             INSERT INTO schedule_response (id, template_id, scheduled_for, checked_items_json, status, completed_at, note)
+             VALUES ('resp-keep', 'tpl-keep', '2026-12-18T09:30', '[]', 'completed', '2026-12-18T09:31:00Z', 'Kept note');
+             INSERT INTO snooze (id, template_id, snooze_minutes, snooze_until, created_at, resolved_at)
+             VALUES ('snz-keep', 'tpl-keep', 10, '2026-12-18T09:40:00Z', '2026-12-18T09:30:00Z', NULL);",
+        )
+        .expect("seed rows");
+
+        conn.batch_execute(include_str!(
+            "../../migrations/20261219000004_nullable_alarm_snooze/up.sql"
+        ))
+        .expect("apply nullable snooze migration");
+
+        let tpl = get_alarm_template(&mut conn, "tpl-keep")
+            .expect("get template")
+            .expect("template survived");
+        assert_eq!(tpl.snooze_minutes, Some(10));
+
+        let responses = list_schedule_responses(&mut conn, Some("tpl-keep")).expect("responses");
+        assert_eq!(responses.len(), 1);
+        assert_eq!(responses[0].note.as_deref(), Some("Kept note"));
+
+        let snoozes = list_snoozes(&mut conn, Some("tpl-keep"), false).expect("snoozes");
+        assert_eq!(snoozes.len(), 1);
+
+        let no_snooze = create_alarm_template(
+            &mut conn,
+            CreateAlarmTemplateInput {
+                alarm_time: "12:00".to_string(),
+                snooze_minutes: None,
+                is_enabled: Some(true),
+                weekdays: None,
+                todos: None,
+            },
+        )
+        .expect("create alarm without snooze");
+        assert_eq!(no_snooze.snooze_minutes, None);
     }
 }

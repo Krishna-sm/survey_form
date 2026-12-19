@@ -19,7 +19,7 @@ export interface AlarmTemplate {
   alarmTime: string;
   days: DayOfWeek[];
   isEnabled: boolean;
-  snoozeMinutes: number;
+  snoozeMinutes: number | null;
   fields: TemplateField[];
   createdAt: string;
 }

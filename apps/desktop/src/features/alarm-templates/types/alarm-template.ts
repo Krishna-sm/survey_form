@@ -18,7 +18,7 @@ export interface AlarmTemplateItem {
   id: string;
   /** 24-hour time string formatted as DATE_PATTERNS.TIME_24H ("HH:mm") */
   alarmTime: string;
-  snoozeMinutes: number;
+  snoozeMinutes: number | null;
   isEnabled: boolean;
   /** Recurring weekdays (empty when not repeating by weekday) */
   weekdays: Weekday[];

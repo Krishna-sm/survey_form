@@ -247,7 +247,7 @@ mod tests {
             &mut conn,
             CreateAlarmTemplateInput {
                 alarm_time: "10:45".to_string(),
-                snooze_minutes: 10,
+                snooze_minutes: Some(10),
                 is_enabled: Some(true),
                 weekdays: Some(vec!["fri".to_string()]),
                 todos: None,
@@ -323,7 +323,7 @@ mod tests {
             &mut conn,
             CreateAlarmTemplateInput {
                 alarm_time: "10:45".to_string(),
-                snooze_minutes: 10,
+                snooze_minutes: Some(10),
                 is_enabled: Some(true),
                 weekdays: Some(vec!["fri".to_string()]),
                 todos: None,
