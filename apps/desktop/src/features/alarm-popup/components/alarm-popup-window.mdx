@@ -21,10 +21,10 @@ Non-closable scheduled alert window displaying the alarm time, checklist items, 
 
 ## Props
 
-| Prop                | Type                                                         | Default     | Description                                                                                                |
-| ------------------- | ------------------------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------- |
-| `payload`           | `AlarmPopupPayload`                                          | Required    | Scheduled alarm details (`templateId`, `timeLabel`, `snoozeMinutes` — nullable to disable snooze, `todos`) |
-| `initialCheckedIds` | `string[]`                                                   | `undefined` | Optional initial checked checklist item IDs                                                                |
-| `onDismissed`       | `(action: AlarmDismissAction, checkedIds: string[]) => void` | `undefined` | Called after Snooze or Complete completes                                                                  |
+| Prop                | Type                                                                        | Default     | Description                                                                                                              |
+| ------------------- | --------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `payload`           | `AlarmPopupPayload`                                                         | Required    | Alarm details (`templateId`, `timeLabel`, `snoozeMinutes` — nullable to disable snooze, `todos`, optional `todayStatus`) |
+| `initialCheckedIds` | `string[]`                                                                  | `undefined` | Optional initial checked checklist item IDs                                                                              |
+| `onDismissed`       | `(action: AlarmDismissAction, checkedIds: string[], note?: string) => void` | `undefined` | Called after Snooze or Complete finishes                                                                                 |
 
 <ArgTypes of={AlertWindowStories} />

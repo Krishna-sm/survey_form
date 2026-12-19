@@ -4,6 +4,7 @@ export type AlarmDismissAction = "snooze" | "complete";
 
 export interface AlarmTodayStatus {
   scheduledFor: string;
+  isEnabled?: boolean;
   isScheduledToday: boolean;
   isCompletedToday: boolean;
 }

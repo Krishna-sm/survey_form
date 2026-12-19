@@ -23,7 +23,10 @@ export function useAlarmPopup(
   const isPreview = !payload.scheduledFor;
   const todayStatus = payload.todayStatus;
   const canSubmitToday = Boolean(
-    isPreview && todayStatus?.isScheduledToday && !todayStatus.isCompletedToday,
+    isPreview &&
+    todayStatus?.isEnabled !== false &&
+    todayStatus?.isScheduledToday &&
+    !todayStatus.isCompletedToday,
   );
 
   const toggleTodo = useCallback((todoId: string, checked: boolean) => {

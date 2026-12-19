@@ -29,6 +29,7 @@ const WEEKDAY_BY_INDEX: Weekday[] = [
 function buildLocalTodayStatus(
   alarmTime: string,
   weekdays: Weekday[],
+  isEnabled: boolean,
 ): AlarmTodayStatus {
   const now = new Date();
   const year = now.getFullYear();
@@ -37,6 +38,7 @@ function buildLocalTodayStatus(
   const todayKey = WEEKDAY_BY_INDEX[now.getDay()];
   return {
     scheduledFor: `${year}-${month}-${day}T${alarmTime}`,
+    isEnabled,
     isScheduledToday:
       weekdays.length === 0 || (todayKey ? weekdays.includes(todayKey) : false),
     isCompletedToday: false,
@@ -61,6 +63,7 @@ export function loadAlarmPopupPayload(
           todayStatus: buildLocalTodayStatus(
             template.alarmTime,
             template.weekdays,
+            template.isEnabled,
           ),
         }),
   };
