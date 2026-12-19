@@ -22,14 +22,8 @@ export interface UseAlarmSettingsOptions {
 }
 
 /** Manages persisted application preferences, live theme sync, and default alarm options. */
-export function useAlarmSettings(
-  options?: UseAlarmSettingsOptions | AppSettings,
-) {
-  const normalizedOpts: UseAlarmSettingsOptions =
-    options && "theme" in options
-      ? { initialSettings: options }
-      : (options ?? {});
-  const { initialSettings, disabled = false } = normalizedOpts;
+export function useAlarmSettings(options: UseAlarmSettingsOptions = {}) {
+  const { initialSettings, disabled = false } = options;
   const isControlledFixtures = initialSettings !== undefined;
 
   const [settings, setSettings] = useState<AppSettings>(() => {

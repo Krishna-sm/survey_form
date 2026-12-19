@@ -19,25 +19,20 @@ struct AlarmPopupLock {
     create_lock: Mutex<()>,
 }
 
-fn focus_existing_window(app: &AppHandle) {
-    if let Some(popup) = app.get_webview_window(ALARM_POPUP_LABEL) {
-        let _ = popup.unminimize();
-        let _ = popup.show();
-        let _ = popup.set_focus();
-    } else if let Some(preview) = app.get_webview_window(ALARM_PREVIEW_LABEL) {
-        let _ = preview.unminimize();
-        let _ = preview.show();
-        let _ = preview.set_focus();
-    } else if let Some(main_win) = app.get_webview_window("main") {
-        let _ = main_win.unminimize();
-        let _ = main_win.show();
-        let _ = main_win.set_focus();
-    }
+fn focus_window(window: &tauri::WebviewWindow) {
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_focus();
 }
 
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+fn focus_existing_window(app: &AppHandle) {
+    if let Some(window) = app
+        .get_webview_window(ALARM_POPUP_LABEL)
+        .or_else(|| app.get_webview_window(ALARM_PREVIEW_LABEL))
+        .or_else(|| app.get_webview_window("main"))
+    {
+        focus_window(&window);
+    }
 }
 
 pub fn show_alert_window(
@@ -64,9 +59,7 @@ pub fn show_alert_window(
     if is_preview {
         // Never allow opening a preview window to steal focus from an active alarm.
         if let Some(existing_alert) = app.get_webview_window(ALARM_POPUP_LABEL) {
-            let _ = existing_alert.unminimize();
-            let _ = existing_alert.show();
-            let _ = existing_alert.set_focus();
+            focus_window(&existing_alert);
             return Ok(());
         }
         // Replace any previously open preview so clicking another alarm's bell updates it.
@@ -79,9 +72,7 @@ pub fn show_alert_window(
             let _ = existing_preview.close();
         }
         if let Some(existing) = app.get_webview_window(ALARM_POPUP_LABEL) {
-            let _ = existing.unminimize();
-            let _ = existing.show();
-            let _ = existing.set_focus();
+            focus_window(&existing);
             return Ok(());
         }
         lock.allow_close.store(false, Ordering::SeqCst);
@@ -282,7 +273,6 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
-            greet,
             open_alarm_popup,
             dismiss_alarm_popup,
             commands::list_alarm_templates,
