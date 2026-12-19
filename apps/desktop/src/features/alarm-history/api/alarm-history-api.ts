@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { isTauriRuntime } from "../../alarm-templates/api/alarm-templates-api";
+import { isTauriRuntime } from "../../../utils/runtime";
 import type { HistoryEntry } from "../types/alarm-history";
 
 const HISTORY_STORAGE_KEY = "daily-survey.alarm-history.v1";

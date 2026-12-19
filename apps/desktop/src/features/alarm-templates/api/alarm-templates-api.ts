@@ -4,6 +4,7 @@ import {
   normalizeWeekdays,
 } from "@survey-form/lib/date";
 import { invoke } from "@tauri-apps/api/core";
+import { isTauriRuntime } from "../../../utils/runtime";
 import { createId } from "../../../utils/id";
 import type {
   AlarmTemplateDraft,
@@ -11,10 +12,6 @@ import type {
 } from "../types/alarm-template";
 
 const STORAGE_KEY = "daily-survey.alarm-templates.v1";
-
-export function isTauriRuntime(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
-}
 
 function normalizeStoredTemplate(item: AlarmTemplateItem): AlarmTemplateItem {
   return {

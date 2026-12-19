@@ -4,7 +4,7 @@ import {
   formatIsoTimestamp,
 } from "@survey-form/lib/date";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { isTauriRuntime } from "../../alarm-templates/api/alarm-templates-api";
+import { isTauriRuntime } from "../../../utils/runtime";
 import {
   fetchHistoryEntries,
   loadLocalHistoryEntries,
@@ -52,20 +52,39 @@ export function useAlarmHistory(initialEntries?: HistoryEntry[]) {
   const [entries, setEntries] = useState<HistoryEntry[]>(
     () => initialEntries ?? (isTauriRuntime() ? [] : loadLocalHistoryEntries()),
   );
+  const [isLoading, setIsLoading] = useState(
+    () => !isControlledFixtures && isTauriRuntime(),
+  );
+  const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (isControlledFixtures) return;
-    const loaded = await fetchHistoryEntries();
-    setEntries(loaded);
+    try {
+      const loaded = await fetchHistoryEntries();
+      setEntries(loaded);
+      setError(null);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to load history");
+    }
   }, [isControlledFixtures]);
 
   useEffect(() => {
     if (isControlledFixtures || !isTauriRuntime()) return;
     let active = true;
-    void fetchHistoryEntries().then((loaded) => {
-      if (active) setEntries(loaded);
-    });
+    void fetchHistoryEntries()
+      .then((loaded) => {
+        if (!active) return;
+        setEntries(loaded);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : "Failed to load history");
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -88,6 +107,8 @@ export function useAlarmHistory(initialEntries?: HistoryEntry[]) {
 
   return {
     entries,
+    isLoading,
+    error,
     groups,
     markedDates,
     selectedDate,

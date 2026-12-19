@@ -6,8 +6,8 @@ import {
   getMonthAnchorIso,
   shiftMonthIso,
 } from "@survey-form/lib/date";
-import { Button, Card, Icon, Typography, cn } from "@survey-form/ui";
-import { useEffect, useMemo, useState } from "react";
+import { Button, Card, IconButton, Typography, cn } from "@survey-form/ui";
+import { Activity, useEffect, useMemo, useRef, useState } from "react";
 
 export interface HistoryCalendarProps {
   selectedDate: string | null;
@@ -23,21 +23,26 @@ export function HistoryCalendar({
   onSelectDate,
   className,
 }: HistoryCalendarProps) {
-  const initialAnchorDate = useMemo(() => {
-    if (selectedDate) return selectedDate;
-    const latestMarked = Array.from(markedDates).sort().pop() ?? null;
-    return latestMarked;
-  }, [markedDates, selectedDate]);
+  const latestMarkedDate = useMemo(
+    () => Array.from(markedDates).sort().pop() ?? null,
+    [markedDates],
+  );
+  const initialAnchorDate = selectedDate ?? latestMarkedDate;
 
   const [monthAnchorIso, setMonthAnchorIso] = useState(() =>
     getMonthAnchorIso(initialAnchorDate),
   );
+  const userNavigatedRef = useRef(false);
 
   useEffect(() => {
     if (selectedDate) {
       setMonthAnchorIso(getMonthAnchorIso(selectedDate));
+      return;
     }
-  }, [selectedDate]);
+    if (!userNavigatedRef.current && latestMarkedDate) {
+      setMonthAnchorIso(getMonthAnchorIso(latestMarkedDate));
+    }
+  }, [latestMarkedDate, selectedDate]);
 
   const days = useMemo(
     () => getCalendarMonthDays(monthAnchorIso),
@@ -48,6 +53,11 @@ export function HistoryCalendar({
     DATE_PATTERNS.DISPLAY_MONTH_YEAR,
     DATE_PATTERNS.DATE_ISO,
   );
+
+  const shiftMonth = (delta: number) => {
+    userNavigatedRef.current = true;
+    setMonthAnchorIso((prev) => shiftMonthIso(prev, delta));
+  };
 
   return (
     <Card.Root
@@ -60,26 +70,22 @@ export function HistoryCalendar({
             {monthLabel}
           </Typography>
           <div className="flex items-center gap-1">
-            <button
+            <IconButton
               type="button"
+              icon="chevron-left"
+              iconSize="sm"
+              size="sm"
               aria-label="Previous month"
-              onClick={() =>
-                setMonthAnchorIso((prev) => shiftMonthIso(prev, -1))
-              }
-              className="cursor-pointer rounded-full p-1.5 text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <Icon name="chevron-left" size="sm" />
-            </button>
-            <button
+              onClick={() => shiftMonth(-1)}
+            />
+            <IconButton
               type="button"
+              icon="chevron-right"
+              iconSize="sm"
+              size="sm"
               aria-label="Next month"
-              onClick={() =>
-                setMonthAnchorIso((prev) => shiftMonthIso(prev, 1))
-              }
-              className="cursor-pointer rounded-full p-1.5 text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <Icon name="chevron-right" size="sm" />
-            </button>
+              onClick={() => shiftMonth(1)}
+            />
           </div>
         </div>
 
@@ -129,7 +135,7 @@ export function HistoryCalendar({
                 )}
               >
                 <span>{day.dayNumber}</span>
-                {hasEntries ? (
+                <Activity mode={hasEntries ? "visible" : "hidden"}>
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -137,20 +143,22 @@ export function HistoryCalendar({
                       isSelected ? "bg-on-primary" : "bg-primary",
                     )}
                   />
-                ) : null}
+                </Activity>
               </button>
             );
           })}
         </fieldset>
 
-        {selectedDate ? (
+        <Activity mode={selectedDate ? "visible" : "hidden"}>
           <div className="flex items-center justify-between border-t border-outline-variant pt-3">
             <Typography variant="body-sm" tone="muted">
-              {formatDateInput(
-                selectedDate,
-                DATE_PATTERNS.DISPLAY_DATE,
-                DATE_PATTERNS.DATE_ISO,
-              )}
+              {selectedDate
+                ? formatDateInput(
+                    selectedDate,
+                    DATE_PATTERNS.DISPLAY_DATE,
+                    DATE_PATTERNS.DATE_ISO,
+                  )
+                : ""}
             </Typography>
             <Button.Root
               type="button"
@@ -161,7 +169,7 @@ export function HistoryCalendar({
               <Button.Label>All dates</Button.Label>
             </Button.Root>
           </div>
-        ) : null}
+        </Activity>
       </div>
     </Card.Root>
   );

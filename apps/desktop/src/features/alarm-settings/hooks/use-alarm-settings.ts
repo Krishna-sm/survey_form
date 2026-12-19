@@ -1,11 +1,12 @@
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useState } from "react";
 import { createId } from "../../../utils/id";
-import { isTauriRuntime } from "../../alarm-templates/api/alarm-templates-api";
+import { isTauriRuntime } from "../../../utils/runtime";
 import {
   applyAppearance,
   fetchAppSettings,
   loadAppSettings,
+  loadCachedAppearance,
   normalizeAppSettings,
   saveAppSettings,
 } from "../api/alarm-settings-api";
@@ -31,11 +32,16 @@ export function useAlarmSettings(
   const { initialSettings, disabled = false } = normalizedOpts;
   const isControlledFixtures = initialSettings !== undefined;
 
-  const [settings, setSettings] = useState<AppSettings>(
-    () =>
-      initialSettings ??
-      (isTauriRuntime() ? loadAppSettings() : loadAppSettings()),
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    if (initialSettings) return initialSettings;
+    const base = loadAppSettings();
+    const cachedTheme = isTauriRuntime() ? loadCachedAppearance() : null;
+    return cachedTheme ? { ...base, theme: cachedTheme } : base;
+  });
+  const [isLoading, setIsLoading] = useState(
+    () => !disabled && !isControlledFixtures && isTauriRuntime(),
   );
+  const [error, setError] = useState<string | null>(null);
 
   // Sync theme attribute immediately & react to OS scheme changes when mode is "system".
   useEffect(() => {
@@ -63,9 +69,21 @@ export function useAlarmSettings(
     if (disabled || isControlledFixtures || !isTauriRuntime()) return;
     let active = true;
 
-    void fetchAppSettings().then((loaded) => {
-      if (active) setSettings(loaded);
-    });
+    void fetchAppSettings()
+      .then((loaded) => {
+        if (!active) return;
+        setSettings(loaded);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to load settings",
+        );
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
 
     let unlisten: (() => void) | undefined;
     void listen<Partial<AppSettings>>("app-settings-changed", (event) => {
@@ -87,11 +105,18 @@ export function useAlarmSettings(
       setSettings((prev) => {
         const next = normalizeAppSettings(updater(prev));
         if (!isControlledFixtures) {
-          void saveAppSettings(next).then((saved) => {
-            if (isTauriRuntime()) {
-              setSettings(saved);
-            }
-          });
+          void saveAppSettings(next)
+            .then((saved) => {
+              if (isTauriRuntime()) {
+                setSettings(saved);
+              }
+              setError(null);
+            })
+            .catch((err: unknown) => {
+              setError(
+                err instanceof Error ? err.message : "Failed to save settings",
+              );
+            });
         }
         return next;
       });
@@ -147,6 +172,8 @@ export function useAlarmSettings(
 
   return {
     settings,
+    isLoading,
+    error,
     setTheme,
     setNotificationsEnabled,
     setDefaultSnoozeMinutes,

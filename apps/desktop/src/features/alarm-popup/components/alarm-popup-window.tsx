@@ -1,11 +1,14 @@
 import {
+  Badge,
   Button,
   Checkbox,
   SlideToComplete,
   Switch,
+  Textarea,
   Typography,
   cn,
 } from "@survey-form/ui";
+import { Activity } from "react";
 import { useAlarmPopup } from "../hooks/use-alarm-popup";
 import type {
   AlarmDismissAction,
@@ -58,8 +61,8 @@ export function AlarmPopupWindow({
           : "Preview only. Turn on to submit before alarm time.";
 
   return (
-    <main className="flex h-screen flex-col gap-5 bg-surface p-8 text-on-surface">
-      <header className="flex items-center justify-between gap-4">
+    <main className="flex h-screen flex-col gap-5 overflow-hidden bg-surface p-8 text-on-surface">
+      <header className="flex shrink-0 items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <Typography
             as="h1"
@@ -68,13 +71,15 @@ export function AlarmPopupWindow({
           >
             {payload.timeLabel}
           </Typography>
-          {isPreview ? (
-            <span className="shrink-0 rounded-full bg-surface-high px-2.5 py-1 text-xs font-medium text-on-surface-variant">
-              Preview
-            </span>
-          ) : null}
+          <Activity mode={isPreview ? "visible" : "hidden"}>
+            <Badge variant="surface">Preview</Badge>
+          </Activity>
         </div>
-        {!isPreview && payload.snoozeMinutes !== null ? (
+        <Activity
+          mode={
+            !isPreview && payload.snoozeMinutes !== null ? "visible" : "hidden"
+          }
+        >
           <Button.Root
             variant="tonal"
             size="sm"
@@ -85,10 +90,10 @@ export function AlarmPopupWindow({
             <Button.Icon name="clock" />
             <Button.Label>Snooze {payload.snoozeMinutes} Min</Button.Label>
           </Button.Root>
-        ) : null}
+        </Activity>
       </header>
 
-      {isPreview && todayStatus ? (
+      <Activity mode={isPreview && todayStatus ? "visible" : "hidden"}>
         <section
           aria-label="Today off options"
           className="shrink-0 rounded-2xl border border-outline-variant bg-surface-container"
@@ -112,7 +117,7 @@ export function AlarmPopupWindow({
             </div>
             <Switch.Root
               id={todayOffSwitchId}
-              checked={todayStatus.isCompletedToday ? true : todayOff}
+              checked={todayStatus?.isCompletedToday ? true : todayOff}
               disabled={isDismissing || !canSubmitToday}
               onCheckedChange={setTodayOff}
               aria-label="Today off"
@@ -121,13 +126,13 @@ export function AlarmPopupWindow({
             </Switch.Root>
           </label>
         </section>
-      ) : null}
+      </Activity>
 
       {payload.todos.length === 0 ? (
         <EmptyPopupTodosState isPreview={isPreview} />
       ) : (
         <section
-          className="-mx-3 flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto px-3 py-3"
+          className="-mx-3 flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto px-3 py-3 scrollbar-none"
           aria-label="Alarm checklist"
         >
           {payload.todos.map((todo) => {
@@ -163,14 +168,13 @@ export function AlarmPopupWindow({
         >
           Note
         </Typography>
-        <textarea
+        <Textarea
           id={noteInputId}
           rows={3}
           value={note}
           disabled={isDismissing}
           placeholder="Add a note..."
           onChange={(event) => setNote(event.target.value)}
-          className="w-full resize-none rounded-2xl border border-outline-variant bg-surface-container px-3.5 py-2.5 text-sm leading-5 text-on-surface placeholder:text-on-surface-variant/60 transition-colors focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         />
       </section>
 

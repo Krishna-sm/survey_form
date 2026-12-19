@@ -20,9 +20,9 @@ describe("AppSidebar", () => {
 
     await user.click(collapseButton);
 
-    expect(screen.queryByText("Daily Survey")).not.toBeInTheDocument();
-    expect(screen.queryByText("Alarms")).not.toBeInTheDocument();
-    expect(screen.queryByText("History")).not.toBeInTheDocument();
+    expect(screen.getByText("Daily Survey")).not.toBeVisible();
+    expect(screen.getByText("Alarms")).not.toBeVisible();
+    expect(screen.getByText("History")).not.toBeVisible();
 
     const collapsedHistory = screen.getByRole("button", { name: "History" });
     await user.hover(collapsedHistory);

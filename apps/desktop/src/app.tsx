@@ -1,5 +1,5 @@
 import "./app.css";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import { type AppSection, AppSidebar } from "./components/app-sidebar";
 import { HistoryWindow } from "./features/alarm-history/components/history-window";
 import { AlarmPopupRoute } from "./features/alarm-popup/components/alarm-popup-route";
@@ -7,13 +7,17 @@ import { SettingsWindow } from "./features/alarm-settings/components/settings-wi
 import { useAlarmSettings } from "./features/alarm-settings/hooks/use-alarm-settings";
 import { TemplatesWindow } from "./features/alarm-templates/components/templates-window";
 
-/** Pure application router: delegates all UI and business logic to feature modules. */
+/** Pure application shell: keeps visited sections mounted via React Activity to avoid navigation flicker. */
 function App() {
   const params = new URLSearchParams(window.location.search);
   const view = params.get("window");
   const [section, setSection] = useState<AppSection>("alarms");
+  const [visitedSections, setVisitedSections] = useState<
+    ReadonlySet<AppSection>
+  >(() => new Set(["alarms"]));
   const {
     settings,
+    isLoading: isSettingsLoading,
     setTheme,
     setNotificationsEnabled,
     setDefaultSnoozeMinutes,
@@ -30,27 +34,49 @@ function App() {
     );
   }
 
+  const handleSelectSection = (next: AppSection) => {
+    setSection(next);
+    setVisitedSections((prev) => {
+      if (prev.has(next)) return prev;
+      const updated = new Set(prev);
+      updated.add(next);
+      return updated;
+    });
+  };
+
   return (
     <div className="flex h-screen min-w-200 overflow-hidden bg-surface text-on-surface">
-      <AppSidebar activeSection={section} onSelectSection={setSection} />
-      <div className="min-w-0 flex-1 overflow-y-auto">
-        {section === "alarms" ? (
+      <AppSidebar
+        activeSection={section}
+        onSelectSection={handleSelectSection}
+      />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <Activity mode={section === "alarms" ? "visible" : "hidden"}>
           <TemplatesWindow
             defaultSnoozeMinutes={settings.defaultSnoozeMinutes}
             defaultNotes={settings.defaultNotes}
           />
-        ) : section === "history" ? (
-          <HistoryWindow />
-        ) : (
-          <SettingsWindow
-            settings={settings}
-            onThemeChange={setTheme}
-            onNotificationsChange={setNotificationsEnabled}
-            onDefaultSnoozeChange={setDefaultSnoozeMinutes}
-            onAddDefaultNote={addDefaultNote}
-            onRemoveDefaultNote={removeDefaultNote}
-          />
-        )}
+        </Activity>
+
+        {visitedSections.has("history") ? (
+          <Activity mode={section === "history" ? "visible" : "hidden"}>
+            <HistoryWindow />
+          </Activity>
+        ) : null}
+
+        {visitedSections.has("settings") ? (
+          <Activity mode={section === "settings" ? "visible" : "hidden"}>
+            <SettingsWindow
+              settings={settings}
+              isLoading={isSettingsLoading}
+              onThemeChange={setTheme}
+              onNotificationsChange={setNotificationsEnabled}
+              onDefaultSnoozeChange={setDefaultSnoozeMinutes}
+              onAddDefaultNote={addDefaultNote}
+              onRemoveDefaultNote={removeDefaultNote}
+            />
+          </Activity>
+        ) : null}
       </div>
     </div>
   );

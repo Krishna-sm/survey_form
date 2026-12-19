@@ -1,4 +1,4 @@
-import { Typography } from "@survey-form/ui";
+import { EmptyState } from "@survey-form/ui";
 
 export interface EmptyPopupTodosStateProps {
   isPreview?: boolean;
@@ -9,11 +9,10 @@ export function EmptyPopupTodosState({
   isPreview = false,
 }: EmptyPopupTodosStateProps) {
   return (
-    <section
-      aria-label="Empty alarm checklist"
-      className="flex flex-1 flex-col items-center justify-center gap-4 text-center"
-    >
-      <div className="flex size-28 items-center justify-center rounded-full bg-primary-container/50">
+    <EmptyState
+      ariaLabel="Empty alarm checklist"
+      compact
+      illustration={
         <svg role="img" viewBox="0 0 120 120" fill="none" className="size-20">
           <title>No checklist items illustration</title>
           <rect
@@ -58,18 +57,13 @@ export function EmptyPopupTodosState({
             strokeLinejoin="round"
           />
         </svg>
-      </div>
-
-      <div className="max-w-xs space-y-1">
-        <Typography as="h2" variant="title-md">
-          No checklist items
-        </Typography>
-        <Typography variant="body-sm" tone="muted">
-          {isPreview
-            ? "Close this window or slide Complete to dismiss this preview."
-            : "Use Snooze or slide Complete to dismiss this alarm."}
-        </Typography>
-      </div>
-    </section>
+      }
+      title="No checklist items"
+      description={
+        isPreview
+          ? "Close this window or slide Complete to dismiss this preview."
+          : "Use Snooze or slide Complete to dismiss this alarm."
+      }
+    />
   );
 }

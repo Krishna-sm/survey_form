@@ -10,6 +10,7 @@ import {
   parseTimeParts,
 } from "@survey-form/lib/date";
 import {
+  Activity,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -414,7 +415,7 @@ function TimePickerDial({ className }: { className?: string }) {
       />
 
       {/* Rotating clock hand + active circle (visible once a time is selected or dragging) */}
-      {parsed || dragging ? (
+      <Activity mode={parsed || dragging ? "visible" : "hidden"}>
         <div
           aria-hidden="true"
           style={{ transform: `rotate(${angleDeg}deg)` }}
@@ -425,7 +426,7 @@ function TimePickerDial({ className }: { className?: string }) {
         >
           <div className="absolute -top-[18px] left-1/2 size-9 -translate-x-1/2 rounded-full bg-primary" />
         </div>
-      ) : null}
+      </Activity>
 
       {/* Dial face labels */}
       {steps.map((step, index) => {

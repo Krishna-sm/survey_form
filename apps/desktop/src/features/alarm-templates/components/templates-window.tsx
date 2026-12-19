@@ -6,11 +6,14 @@ import {
 import {
   Button,
   Card,
-  Icon,
+  IconButton,
+  LoadingState,
   Switch,
   Tooltip,
   Typography,
 } from "@survey-form/ui";
+import { Activity } from "react";
+import { PageLayout } from "../../../components/page-layout";
 import type { SnoozeOption } from "../../alarm-settings/types/alarm-settings";
 import { useAlarmTemplates } from "../hooks/use-alarm-templates";
 import type { AlarmTemplateItem, AlarmTodo } from "../types/alarm-template";
@@ -33,6 +36,8 @@ export function TemplatesWindow({
 }: TemplatesWindowProps) {
   const {
     templates,
+    isLoading,
+    error,
     editingTemplate,
     isEditorOpen,
     toggleTemplate,
@@ -44,7 +49,8 @@ export function TemplatesWindow({
     triggerPopup,
   } = useAlarmTemplates(initialTemplates);
 
-  const isEmpty = templates.length === 0;
+  const isEmpty = !isLoading && templates.length === 0;
+  const showHeader = !isLoading && !isEmpty;
 
   const handlePreview = (template: AlarmTemplateItem) => {
     if (onPreviewPopup) {
@@ -56,26 +62,32 @@ export function TemplatesWindow({
 
   return (
     <Tooltip.Provider delay={150}>
-      <main className="flex h-full min-h-full w-full max-w-5xl flex-col bg-surface p-8 text-on-surface">
-        {!isEmpty ? (
-          <header className="mb-6 flex min-h-10 items-center justify-between gap-4">
-            <Typography as="h1" variant="title-lg">
-              Alarms
-            </Typography>
+      <PageLayout.Root>
+        <Activity mode={showHeader ? "visible" : "hidden"}>
+          <PageLayout.Header>
+            <PageLayout.Title>Alarms</PageLayout.Title>
             <Button.Root variant="tonal" size="md" onClick={openNewEditor}>
               <Button.Icon name="plus" />
               <Button.Label>Add New</Button.Label>
             </Button.Root>
-          </header>
-        ) : null}
+          </PageLayout.Header>
+        </Activity>
 
-        {isEmpty ? (
+        <Activity mode={error ? "visible" : "hidden"}>
+          <div
+            role="alert"
+            className="mb-4 rounded-2xl bg-error-container px-4 py-2.5 text-sm text-on-error-container"
+          >
+            {error}
+          </div>
+        </Activity>
+
+        {isLoading ? (
+          <LoadingState ariaLabel="Loading alarms" label="Loading alarms" />
+        ) : isEmpty ? (
           <EmptyAlarmsState onAddNew={openNewEditor} />
         ) : (
-          <section
-            className="-mx-2 flex-1 space-y-3 overflow-y-auto px-2 py-2"
-            aria-label="Alarms"
-          >
+          <PageLayout.Content ariaLabel="Alarms" className="space-y-3">
             {templates.map((template) => {
               const label = formatDateInput(
                 template.alarmTime,
@@ -86,7 +98,7 @@ export function TemplatesWindow({
                 <Card.Root
                   key={template.id}
                   variant={template.isEnabled ? "elevated" : "filled"}
-                  className="transition-all duration-200 ease-emphasized"
+                  className="shrink-0 transition-all duration-200 ease-emphasized"
                 >
                   <div className="flex items-center justify-between px-6 py-4">
                     <button
@@ -103,25 +115,25 @@ export function TemplatesWindow({
                       >
                         {label}
                       </Typography>
-                      {scheduleSummary ? (
+                      <Activity mode={scheduleSummary ? "visible" : "hidden"}>
                         <Typography as="span" variant="body-sm" tone="muted">
                           {scheduleSummary}
                         </Typography>
-                      ) : null}
+                      </Activity>
                     </button>
 
                     <div className="flex items-center gap-3">
                       <Tooltip.Root>
                         <Tooltip.Trigger
                           render={
-                            <button
+                            <IconButton
                               type="button"
+                              icon="bell"
+                              size="md"
                               onClick={() => handlePreview(template)}
                               aria-label={`Test ${label} alarm`}
-                              className="cursor-pointer rounded-full p-2 text-on-surface-variant transition-colors duration-150 hover:bg-surface-high hover:text-primary"
-                            >
-                              <Icon name="bell" size="sm" />
-                            </button>
+                              className="hover:text-primary"
+                            />
                           }
                         />
                         <Tooltip.Content>Test alarm</Tooltip.Content>
@@ -141,7 +153,7 @@ export function TemplatesWindow({
                 </Card.Root>
               );
             })}
-          </section>
+          </PageLayout.Content>
         )}
 
         <AlarmEditorDialog
@@ -153,7 +165,7 @@ export function TemplatesWindow({
           onSave={saveTemplate}
           onDelete={deleteTemplate}
         />
-      </main>
+      </PageLayout.Root>
     </Tooltip.Provider>
   );
 }

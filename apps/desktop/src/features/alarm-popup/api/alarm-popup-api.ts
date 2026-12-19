@@ -4,10 +4,10 @@ import {
   formatDateInput,
 } from "@survey-form/lib/date";
 import { invoke } from "@tauri-apps/api/core";
+import { isTauriRuntime } from "../../../utils/runtime";
 import {
   fetchAlarmTemplateById,
   getAlarmTemplateById,
-  isTauriRuntime,
 } from "../../alarm-templates/api/alarm-templates-api";
 import type { AlarmTodo } from "../../alarm-templates/types/alarm-template";
 import type {
