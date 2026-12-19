@@ -1,7 +1,13 @@
 import { Typography } from "@survey-form/ui";
 
+export interface EmptyPopupTodosStateProps {
+  isPreview?: boolean;
+}
+
 /** Material 3 empty-state illustration when an alarm has no checklist items. */
-export function EmptyPopupTodosState() {
+export function EmptyPopupTodosState({
+  isPreview = false,
+}: EmptyPopupTodosStateProps) {
   return (
     <section
       aria-label="Empty alarm checklist"
@@ -59,7 +65,9 @@ export function EmptyPopupTodosState() {
           No checklist items
         </Typography>
         <Typography variant="body-sm" tone="muted">
-          Use Snooze or slide Complete to dismiss this alarm.
+          {isPreview
+            ? "Use Close or slide Complete to dismiss this preview."
+            : "Use Snooze or slide Complete to dismiss this alarm."}
         </Typography>
       </div>
     </section>

@@ -1,4 +1,8 @@
-import { DATE_PATTERNS, formatDateInput } from "@survey-form/lib/date";
+import {
+  DATE_PATTERNS,
+  type Weekday,
+  formatDateInput,
+} from "@survey-form/lib/date";
 import { invoke } from "@tauri-apps/api/core";
 import {
   fetchAlarmTemplateById,
@@ -9,7 +13,35 @@ import type { AlarmTodo } from "../../alarm-templates/types/alarm-template";
 import type {
   AlarmDismissAction,
   AlarmPopupPayload,
+  AlarmTodayStatus,
 } from "../types/alarm-popup";
+
+const WEEKDAY_BY_INDEX: Weekday[] = [
+  "sun",
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+];
+
+function buildLocalTodayStatus(
+  alarmTime: string,
+  weekdays: Weekday[],
+): AlarmTodayStatus {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const todayKey = WEEKDAY_BY_INDEX[now.getDay()];
+  return {
+    scheduledFor: `${year}-${month}-${day}T${alarmTime}`,
+    isScheduledToday:
+      weekdays.length === 0 || (todayKey ? weekdays.includes(todayKey) : false),
+    isCompletedToday: false,
+  };
+}
 
 export function loadAlarmPopupPayload(
   templateId: string | null,
@@ -23,7 +55,14 @@ export function loadAlarmPopupPayload(
     timeLabel: formatDateInput(template.alarmTime, DATE_PATTERNS.TIME_12H),
     snoozeMinutes: template.snoozeMinutes,
     todos: template.todos,
-    ...(scheduledFor ? { scheduledFor } : {}),
+    ...(scheduledFor
+      ? { scheduledFor }
+      : {
+          todayStatus: buildLocalTodayStatus(
+            template.alarmTime,
+            template.weekdays,
+          ),
+        }),
   };
 }
 
@@ -37,12 +76,18 @@ export async function fetchAlarmPopupPayload(
   const template = await fetchAlarmTemplateById(templateId);
   if (!template) return null;
 
+  const todayStatus = scheduledFor
+    ? undefined
+    : await invoke<AlarmTodayStatus | null>("get_today_alarm_status", {
+        templateId: template.id,
+      });
+
   return {
     templateId: template.id,
     timeLabel: formatDateInput(template.alarmTime, DATE_PATTERNS.TIME_12H),
     snoozeMinutes: template.snoozeMinutes,
     todos: template.todos,
-    ...(scheduledFor ? { scheduledFor } : {}),
+    ...(scheduledFor ? { scheduledFor } : todayStatus ? { todayStatus } : {}),
   };
 }
 

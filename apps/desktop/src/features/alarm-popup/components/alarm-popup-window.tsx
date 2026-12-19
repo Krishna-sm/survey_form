@@ -2,6 +2,7 @@ import {
   Button,
   Checkbox,
   SlideToComplete,
+  Switch,
   Typography,
   cn,
 } from "@survey-form/ui";
@@ -22,7 +23,7 @@ export interface AlarmPopupWindowProps {
   ) => void;
 }
 
-/** Non-dismissible alarm alert popup: closes only via Snooze or >>> Complete. */
+/** Alarm alert popup: real alerts close only via Snooze/Complete; previews allow X close and early submit. */
 export function AlarmPopupWindow({
   payload,
   onDismissed,
@@ -30,26 +31,48 @@ export function AlarmPopupWindow({
   const {
     checkedIds,
     note,
+    todayOff,
+    isPreview,
+    canSubmitToday,
     dismissedAction,
     toggleTodo,
     setNote,
+    setTodayOff,
     snooze,
     complete,
   } = useAlarmPopup(payload, onDismissed);
   const isDismissing = dismissedAction !== null;
   const noteInputId = "alarm-note-input";
+  const todayOffSwitchId = "alarm-today-off-switch";
+  const todayStatus = payload.todayStatus;
+  const isSubmittingToday = canSubmitToday && todayOff;
+
+  const todayOffDescription = todayStatus?.isCompletedToday
+    ? "Already submitted for today."
+    : !todayStatus?.isScheduledToday
+      ? "Not scheduled for today."
+      : todayOff
+        ? "Sliding Complete submits early and skips today's alarm."
+        : "Preview only. Turn on to submit before alarm time.";
 
   return (
-    <main className="flex h-screen flex-col gap-6 bg-surface p-8 text-on-surface">
+    <main className="flex h-screen flex-col gap-5 bg-surface p-8 text-on-surface">
       <header className="flex items-center justify-between gap-4">
-        <Typography
-          as="h1"
-          variant="display-sm"
-          className="whitespace-nowrap font-medium tabular-nums tracking-tight"
-        >
-          {payload.timeLabel}
-        </Typography>
-        {payload.snoozeMinutes !== null ? (
+        <div className="flex min-w-0 items-center gap-3">
+          <Typography
+            as="h1"
+            variant="display-sm"
+            className="whitespace-nowrap font-medium tabular-nums tracking-tight"
+          >
+            {payload.timeLabel}
+          </Typography>
+          {isPreview ? (
+            <span className="shrink-0 rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface-variant">
+              Preview
+            </span>
+          ) : null}
+        </div>
+        {!isPreview && payload.snoozeMinutes !== null ? (
           <Button.Root
             variant="tonal"
             size="sm"
@@ -63,8 +86,38 @@ export function AlarmPopupWindow({
         ) : null}
       </header>
 
+      {isPreview && todayStatus ? (
+        <section
+          aria-label="Today off options"
+          className="flex shrink-0 items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container px-4 py-3"
+        >
+          <div className="min-w-0 space-y-0.5">
+            <Typography
+              as="label"
+              htmlFor={todayOffSwitchId}
+              variant="label-lg"
+              className="block cursor-pointer"
+            >
+              Today off
+            </Typography>
+            <Typography variant="body-sm" tone="muted">
+              {todayOffDescription}
+            </Typography>
+          </div>
+          <Switch.Root
+            id={todayOffSwitchId}
+            checked={todayStatus.isCompletedToday ? true : todayOff}
+            disabled={isDismissing || !canSubmitToday}
+            onCheckedChange={setTodayOff}
+            aria-label="Today off"
+          >
+            <Switch.Thumb />
+          </Switch.Root>
+        </section>
+      ) : null}
+
       {payload.todos.length === 0 ? (
-        <EmptyPopupTodosState />
+        <EmptyPopupTodosState isPreview={isPreview} />
       ) : (
         <section
           className="-mx-3 flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto px-3 py-3"
@@ -116,7 +169,7 @@ export function AlarmPopupWindow({
 
       <footer className="w-full shrink-0 pt-2">
         <SlideToComplete
-          label="Complete"
+          label={isSubmittingToday ? "Complete Today" : "Complete"}
           disabled={isDismissing}
           onComplete={() => void complete()}
         />
