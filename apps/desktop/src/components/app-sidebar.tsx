@@ -28,6 +28,7 @@ export interface AppSidebarProps {
   onSelectSection: (section: AppSection) => void;
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
+  hasUpdate?: boolean;
 }
 
 /** Material 3 navigation sidebar: hover brand icon to collapse/expand, with icon tooltips when collapsed. */
@@ -36,6 +37,7 @@ export function AppSidebar({
   onSelectSection,
   collapsed: controlledCollapsed,
   onCollapsedChange,
+  hasUpdate = false,
 }: AppSidebarProps) {
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(false);
   const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
@@ -115,16 +117,24 @@ export function AppSidebar({
         >
           {NAV_ITEMS.map((item) => {
             const active = activeSection === item.id;
+            const showUpdateDot = hasUpdate && item.id === "settings";
             const navButton = (
               <Button.Root
                 key={item.id}
                 type="button"
                 variant={active ? "tonal" : "text"}
                 size="md"
-                aria-label={collapsed ? item.label : undefined}
+                aria-label={
+                  collapsed
+                    ? showUpdateDot
+                      ? `${item.label} (update available)`
+                      : item.label
+                    : undefined
+                }
                 aria-current={active ? "page" : undefined}
                 onClick={() => onSelectSection(item.id)}
                 className={cn(
+                  "relative",
                   collapsed
                     ? "size-10 justify-center px-0 py-0"
                     : "w-full justify-start gap-3 px-3.5",
@@ -143,6 +153,16 @@ export function AppSidebar({
                 <Activity mode={!collapsed ? "visible" : "hidden"}>
                   <Button.Label>{item.label}</Button.Label>
                 </Activity>
+                {showUpdateDot ? (
+                  <span
+                    aria-hidden="true"
+                    data-testid="update-indicator-dot"
+                    className={cn(
+                      "size-2 shrink-0 rounded-full bg-primary",
+                      collapsed ? "absolute top-2 right-2" : "ml-auto",
+                    )}
+                  />
+                ) : null}
               </Button.Root>
             );
 

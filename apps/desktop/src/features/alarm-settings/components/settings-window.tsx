@@ -12,6 +12,8 @@ import { Activity } from "react";
 import { ChecklistInputList } from "../../../components/checklist-input-list";
 import { PageLayout } from "../../../components/page-layout";
 import { APP_VERSION } from "../../../utils/app-metadata";
+import { UpdateSettingsCard } from "../../app-updater/components/update-settings-card";
+import type { AppUpdaterState } from "../../app-updater/hooks/use-app-updater";
 import { useAlarmSettings } from "../hooks/use-alarm-settings";
 import {
   type AppearanceMode,
@@ -31,6 +33,7 @@ export interface SettingsWindowProps {
   onDefaultSnoozeChange?: (minutes: SnoozeOption | null) => void;
   onAddDefaultNote?: (label: string) => void;
   onRemoveDefaultNote?: (id: string) => void;
+  updater?: AppUpdaterState;
 }
 
 const APPEARANCE_OPTIONS: readonly {
@@ -54,6 +57,7 @@ export function SettingsWindow({
   onDefaultSnoozeChange,
   onAddDefaultNote,
   onRemoveDefaultNote,
+  updater,
 }: SettingsWindowProps) {
   const isControlled = controlledSettings !== undefined;
   const internal = useAlarmSettings({
@@ -203,6 +207,13 @@ export function SettingsWindow({
               />
             </div>
           </Card.Root>
+
+          {updater ? (
+            <UpdateSettingsCard
+              currentVersion={resolvedVersion}
+              updater={updater}
+            />
+          ) : null}
 
           <footer className="flex shrink-0 items-center justify-center pt-2 text-center">
             <Typography variant="body-sm" tone="muted">

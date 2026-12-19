@@ -42,4 +42,26 @@ describe("AppSidebar", () => {
     await user.click(screen.getByRole("button", { name: "Settings" }));
     expect(onSelectSection).toHaveBeenCalledWith("settings");
   });
+
+  it("shows update indicator dot on Settings when an update is available", () => {
+    const { rerender } = render(
+      <AppSidebar activeSection="alarms" onSelectSection={vi.fn()} hasUpdate />,
+    );
+
+    expect(screen.getByTestId("update-indicator-dot")).toBeInTheDocument();
+
+    rerender(
+      <AppSidebar
+        activeSection="alarms"
+        onSelectSection={vi.fn()}
+        collapsed
+        hasUpdate
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Settings (update available)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("update-indicator-dot")).toBeInTheDocument();
+  });
 });

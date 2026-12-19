@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { APP_VERSION } from "../../../utils/app-metadata";
+import { makeUpdaterState } from "../../app-updater/updater-fixtures";
 import { SettingsWindow } from "./settings-window";
 
 describe("SettingsWindow", () => {
@@ -67,5 +68,34 @@ describe("SettingsWindow", () => {
     expect(screen.queryByText("Notebook")).not.toBeInTheDocument();
 
     expect(screen.getByText(APP_VERSION)).toBeInTheDocument();
+  });
+
+  it("renders Updates card with installer illustration when updater state is provided", () => {
+    render(
+      <SettingsWindow
+        initialSettings={{
+          theme: "light",
+          notificationsEnabled: true,
+          defaultSnoozeMinutes: null,
+          defaultNotes: [],
+        }}
+        updater={makeUpdaterState({
+          status: "ready",
+          availableVersion: "0.1.2",
+        })}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Updates" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", {
+        name: "Installer ready to update illustration",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Restart to update" }),
+    ).toBeInTheDocument();
   });
 });

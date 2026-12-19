@@ -6,6 +6,8 @@ import { AlarmPopupRoute } from "./features/alarm-popup/components/alarm-popup-r
 import { SettingsWindow } from "./features/alarm-settings/components/settings-window";
 import { useAlarmSettings } from "./features/alarm-settings/hooks/use-alarm-settings";
 import { TemplatesWindow } from "./features/alarm-templates/components/templates-window";
+import { UpdateBanner } from "./features/app-updater/components/update-banner";
+import { useAppUpdater } from "./features/app-updater/hooks/use-app-updater";
 
 /** Pure application shell: keeps visited sections mounted via React Activity to avoid navigation flicker. */
 function App() {
@@ -24,6 +26,9 @@ function App() {
     addDefaultNote,
     removeDefaultNote,
   } = useAlarmSettings();
+  const updater = useAppUpdater({ disabled: view === "popup" });
+  const hasUpdate =
+    updater.status === "available" || updater.status === "ready";
 
   if (view === "popup") {
     return (
@@ -49,8 +54,10 @@ function App() {
       <AppSidebar
         activeSection={section}
         onSelectSection={handleSelectSection}
+        hasUpdate={hasUpdate}
       />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <UpdateBanner updater={updater} />
         <Activity mode={section === "alarms" ? "visible" : "hidden"}>
           <TemplatesWindow
             defaultSnoozeMinutes={settings.defaultSnoozeMinutes}
@@ -74,6 +81,7 @@ function App() {
               onDefaultSnoozeChange={setDefaultSnoozeMinutes}
               onAddDefaultNote={addDefaultNote}
               onRemoveDefaultNote={removeDefaultNote}
+              updater={updater}
             />
           </Activity>
         ) : null}
