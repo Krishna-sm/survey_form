@@ -163,11 +163,27 @@ pub fn create_schedule_response(
 
     let inserted = diesel::insert_into(schedule_response::table)
         .values(&new_row)
+        .on_conflict((
+            schedule_response::template_id,
+            schedule_response::scheduled_for,
+        ))
+        .do_nothing()
         .returning(ScheduleResponseRow::as_returning())
         .get_result(conn)
+        .optional()
         .map_err(|err| err.to_string())?;
 
-    ScheduleResponseDto::try_from(inserted)
+    let row = match inserted {
+        Some(row) => row,
+        None => schedule_response::table
+            .filter(schedule_response::template_id.eq(&new_row.template_id))
+            .filter(schedule_response::scheduled_for.eq(&new_row.scheduled_for))
+            .select(ScheduleResponseRow::as_select())
+            .first(conn)
+            .map_err(|err| err.to_string())?,
+    };
+
+    ScheduleResponseDto::try_from(row)
 }
 
 /// List recorded schedule responses, optionally filtered by `template_id`.
@@ -671,5 +687,137 @@ mod tests {
             )
             .is_err()
         );
+    }
+    #[test]
+    fn duplicate_schedule_response_is_idempotent_per_slot() {
+        let mut conn = init_in_memory();
+
+        let template = create_alarm_template(
+            &mut conn,
+            CreateAlarmTemplateInput {
+                alarm_time: "09:30".to_string(),
+                snooze_minutes: 10,
+                is_enabled: Some(true),
+                weekdays: None,
+                todos: None,
+            },
+        )
+        .expect("create template");
+
+        let first = create_schedule_response(
+            &mut conn,
+            CreateScheduleResponseInput {
+                template_id: template.id.clone(),
+                scheduled_for: "2026-12-18T09:30".to_string(),
+                checked_items: vec![AlarmTodoDto {
+                    id: next_id(),
+                    label: "Pen".to_string(),
+                }],
+                status: None,
+            },
+        )
+        .expect("first response");
+
+        let duplicate = create_schedule_response(
+            &mut conn,
+            CreateScheduleResponseInput {
+                template_id: template.id.clone(),
+                scheduled_for: "2026-12-18T09:30".to_string(),
+                checked_items: vec![AlarmTodoDto {
+                    id: next_id(),
+                    label: "Laptop".to_string(),
+                }],
+                status: None,
+            },
+        )
+        .expect("duplicate response should be idempotent");
+
+        assert_eq!(duplicate.id, first.id);
+        assert_eq!(duplicate.completed_at, first.completed_at);
+        assert_eq!(duplicate.checked_items, first.checked_items);
+        assert_eq!(
+            list_schedule_responses(&mut conn, Some(&template.id))
+                .expect("list responses")
+                .len(),
+            1
+        );
+        assert_eq!(
+            list_history_entries(&mut conn, Some(&template.id))
+                .expect("list history")
+                .len(),
+            1
+        );
+
+        let next_day = create_schedule_response(
+            &mut conn,
+            CreateScheduleResponseInput {
+                template_id: template.id.clone(),
+                scheduled_for: "2026-12-19T09:30".to_string(),
+                checked_items: vec![],
+                status: None,
+            },
+        )
+        .expect("next day response");
+        assert_ne!(next_day.id, first.id);
+        assert_eq!(
+            list_schedule_responses(&mut conn, Some(&template.id))
+                .expect("list responses after next day")
+                .len(),
+            2
+        );
+    }
+
+    #[test]
+    fn unique_schedule_response_migration_deduplicates_existing_rows() {
+        use diesel::connection::SimpleConnection;
+
+        let mut conn =
+            SqliteConnection::establish(":memory:").expect("Failed to open in-memory SQLite");
+        conn.batch_execute("PRAGMA foreign_keys = ON;")
+            .expect("enable foreign keys");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261218000001_init_alarm_tables/up.sql"
+        ))
+        .expect("init alarm tables");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261218000002_add_app_settings/up.sql"
+        ))
+        .expect("add app settings");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261218000003_add_install_state/up.sql"
+        ))
+        .expect("add install state");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261219000001_drop_install_state/up.sql"
+        ))
+        .expect("drop install state");
+
+        conn.batch_execute(
+            "INSERT INTO alarm_templates (id, alarm_time, snooze_minutes, is_enabled, weekdays_json, todos_json, created_at, updated_at)
+             VALUES ('tpl-1', '09:30', 10, 1, '[]', '[]', '2026-12-18T00:00:00Z', '2026-12-18T00:00:00Z');
+             INSERT INTO schedule_response (id, template_id, scheduled_for, checked_items_json, status, completed_at) VALUES
+             ('resp-late', 'tpl-1', '2026-12-18T09:30', '[]', 'completed', '2026-12-18T09:35:00Z'),
+             ('resp-early', 'tpl-1', '2026-12-18T09:30', '[{\"id\":\"t1\",\"label\":\"Pen\"}]', 'completed', '2026-12-18T09:31:00Z'),
+             ('resp-dup', 'tpl-1', '2026-12-18T09:30', '[]', 'completed', '2026-12-18T09:32:00Z'),
+             ('resp-next', 'tpl-1', '2026-12-19T09:30', '[]', 'completed', '2026-12-19T09:31:00Z');",
+        )
+        .expect("seed duplicate rows");
+
+        conn.batch_execute(include_str!(
+            "../../migrations/20261219000002_unique_schedule_response_slot/up.sql"
+        ))
+        .expect("apply unique migration");
+
+        let remaining = list_schedule_responses(&mut conn, Some("tpl-1")).expect("list remaining");
+        assert_eq!(remaining.len(), 2);
+        let ids: Vec<&str> = remaining.iter().map(|r| r.id.as_str()).collect();
+        assert!(ids.contains(&"resp-early"));
+        assert!(ids.contains(&"resp-next"));
+
+        let raw_dup = conn.batch_execute(
+            "INSERT INTO schedule_response (id, template_id, scheduled_for, checked_items_json, status, completed_at)
+             VALUES ('resp-fail', 'tpl-1', '2026-12-18T09:30', '[]', 'completed', '2026-12-18T09:40:00Z');",
+        );
+        assert!(raw_dup.is_err(), "unique index should reject duplicate slot");
     }
 }

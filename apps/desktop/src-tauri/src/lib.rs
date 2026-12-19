@@ -11,7 +11,22 @@ use tauri::{AppHandle, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilde
 use db::models::{AlarmTodoDto, CreateScheduleResponseInput, CreateSnoozeInput};
 use db::{DbState, init_connection, repository};
 
-struct AlarmPopupLock(Arc<AtomicBool>);
+struct AlarmPopupLock {
+    allow_close: Arc<AtomicBool>,
+    create_lock: Mutex<()>,
+}
+
+fn focus_existing_window(app: &AppHandle) {
+    if let Some(popup) = app.get_webview_window("alarm-popup") {
+        let _ = popup.unminimize();
+        let _ = popup.show();
+        let _ = popup.set_focus();
+    } else if let Some(main_win) = app.get_webview_window("main") {
+        let _ = main_win.unminimize();
+        let _ = main_win.show();
+        let _ = main_win.set_focus();
+    }
+}
 
 #[tauri::command]
 fn greet(name: &str) -> String {
@@ -26,7 +41,10 @@ pub fn show_alert_window(
     hide_main: bool,
 ) -> Result<(), String> {
     let lock = app.state::<AlarmPopupLock>();
-    lock.0.store(false, Ordering::SeqCst);
+    let _create_guard = lock
+        .create_lock
+        .lock()
+        .map_err(|_| "Alarm popup creation lock poisoned".to_string())?;
 
     if hide_main {
         if let Some(main_win) = app.get_webview_window("main") {
@@ -35,16 +53,19 @@ pub fn show_alert_window(
     }
 
     if let Some(existing) = app.get_webview_window("alarm-popup") {
+        let _ = existing.unminimize();
         let _ = existing.show();
         let _ = existing.set_focus();
         return Ok(());
     }
 
+    lock.allow_close.store(false, Ordering::SeqCst);
+
     let route = match scheduled_for.as_deref().filter(|s| !s.is_empty()) {
         Some(slot) => format!("index.html?window=popup&id={template_id}&scheduledFor={slot}"),
         None => format!("index.html?window=popup&id={template_id}"),
     };
-    let allow_close = lock.0.clone();
+    let allow_close = lock.allow_close.clone();
 
     let popup = WebviewWindowBuilder::new(app, "alarm-popup", WebviewUrl::App(route.into()))
         .title(format!("Daily Survey — {time_label}"))
@@ -136,7 +157,7 @@ fn dismiss_alarm_popup(
         }
     }
 
-    lock.0.store(true, Ordering::SeqCst);
+    lock.allow_close.store(true, Ordering::SeqCst);
     if let Some(popup) = app.get_webview_window("alarm-popup") {
         popup.close().map_err(|err| err.to_string())?;
     }
@@ -173,7 +194,13 @@ fn build_app_menu<R: tauri::Runtime>(handle: &AppHandle<R>) -> tauri::Result<Men
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
-        .manage(AlarmPopupLock(Arc::new(AtomicBool::new(false))))
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            focus_existing_window(app);
+        }))
+        .manage(AlarmPopupLock {
+            allow_close: Arc::new(AtomicBool::new(false)),
+            create_lock: Mutex::new(()),
+        })
         .setup(|app| {
             let data_dir = app
                 .path()
@@ -229,13 +256,7 @@ pub fn run() {
         } = event
         {
             if !has_visible_windows {
-                if let Some(popup) = app_handle.get_webview_window("alarm-popup") {
-                    let _ = popup.show();
-                    let _ = popup.set_focus();
-                } else if let Some(main_win) = app_handle.get_webview_window("main") {
-                    let _ = main_win.show();
-                    let _ = main_win.set_focus();
-                }
+                focus_existing_window(app_handle);
             }
         }
         #[cfg(not(target_os = "macos"))]

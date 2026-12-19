@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { dismissAlarmPopup } from "../api/alarm-popup-api";
 import type {
   AlarmDismissAction,
@@ -12,8 +12,10 @@ export function useAlarmPopup(
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const [dismissedAction, setDismissedAction] =
     useState<AlarmDismissAction | null>(null);
+  const isDismissingRef = useRef(false);
 
   const toggleTodo = useCallback((todoId: string, checked: boolean) => {
+    if (isDismissingRef.current) return;
     setCheckedIds((prev) =>
       checked
         ? prev.includes(todoId)
@@ -24,23 +26,39 @@ export function useAlarmPopup(
   }, []);
 
   const snooze = useCallback(async () => {
+    if (isDismissingRef.current) return;
+    isDismissingRef.current = true;
     setDismissedAction("snooze");
-    await dismissAlarmPopup("snooze", payload.templateId, {
-      scheduledFor: payload.scheduledFor,
-    });
-    onDismissed?.("snooze", checkedIds);
+    try {
+      await dismissAlarmPopup("snooze", payload.templateId, {
+        scheduledFor: payload.scheduledFor,
+      });
+      onDismissed?.("snooze", checkedIds);
+    } catch (error) {
+      isDismissingRef.current = false;
+      setDismissedAction(null);
+      throw error;
+    }
   }, [checkedIds, onDismissed, payload.scheduledFor, payload.templateId]);
 
   const complete = useCallback(async () => {
+    if (isDismissingRef.current) return;
+    isDismissingRef.current = true;
     setDismissedAction("complete");
     const checkedItems = payload.todos.filter((todo) =>
       checkedIds.includes(todo.id),
     );
-    await dismissAlarmPopup("complete", payload.templateId, {
-      scheduledFor: payload.scheduledFor,
-      checkedItems,
-    });
-    onDismissed?.("complete", checkedIds);
+    try {
+      await dismissAlarmPopup("complete", payload.templateId, {
+        scheduledFor: payload.scheduledFor,
+        checkedItems,
+      });
+      onDismissed?.("complete", checkedIds);
+    } catch (error) {
+      isDismissingRef.current = false;
+      setDismissedAction(null);
+      throw error;
+    }
   }, [
     checkedIds,
     onDismissed,
