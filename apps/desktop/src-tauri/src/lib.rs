@@ -110,6 +110,7 @@ fn dismiss_alarm_popup(
     template_id: String,
     scheduled_for: Option<String>,
     checked_items: Option<Vec<AlarmTodoDto>>,
+    note: Option<String>,
 ) -> Result<(), String> {
     if let Some(slot) = scheduled_for.as_deref().filter(|s| !s.is_empty()) {
         let mut conn =
@@ -125,6 +126,7 @@ fn dismiss_alarm_popup(
                         scheduled_for: slot.to_string(),
                         checked_items: checked_items.unwrap_or_default(),
                         status: Some("completed".to_string()),
+                        note,
                     },
                 )?;
                 let _ = repository::resolve_active_snoozes_for_template(&mut conn, &template_id)?;

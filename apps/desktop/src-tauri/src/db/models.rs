@@ -60,6 +60,7 @@ pub struct ScheduleResponseDto {
     pub checked_items: Vec<AlarmTodoDto>,
     pub status: String,
     pub completed_at: String,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -73,6 +74,7 @@ pub struct HistoryEntryDto {
     pub checklist_items: Vec<AlarmTodoDto>,
     pub status: String,
     pub completed_at: String,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -82,6 +84,7 @@ pub struct CreateScheduleResponseInput {
     pub scheduled_for: String,
     pub checked_items: Vec<AlarmTodoDto>,
     pub status: Option<String>,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -150,6 +153,7 @@ pub struct ScheduleResponseRow {
     pub checked_items_json: String,
     pub status: String,
     pub completed_at: String,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Insertable)]
@@ -161,6 +165,7 @@ pub struct NewScheduleResponseRow {
     pub checked_items_json: String,
     pub status: String,
     pub completed_at: String,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Queryable, Selectable)]
@@ -220,6 +225,7 @@ impl TryFrom<ScheduleResponseRow> for ScheduleResponseDto {
             checked_items,
             status: row.status,
             completed_at: row.completed_at,
+            note: row.note,
         })
     }
 }

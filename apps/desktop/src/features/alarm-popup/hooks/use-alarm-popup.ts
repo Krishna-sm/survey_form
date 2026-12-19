@@ -7,9 +7,14 @@ import type {
 
 export function useAlarmPopup(
   payload: AlarmPopupPayload,
-  onDismissed?: (action: AlarmDismissAction, checkedIds: string[]) => void,
+  onDismissed?: (
+    action: AlarmDismissAction,
+    checkedIds: string[],
+    note?: string,
+  ) => void,
 ) {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
+  const [note, setNoteState] = useState("");
   const [dismissedAction, setDismissedAction] =
     useState<AlarmDismissAction | null>(null);
   const isDismissingRef = useRef(false);
@@ -23,6 +28,11 @@ export function useAlarmPopup(
           : [...prev, todoId]
         : prev.filter((id) => id !== todoId),
     );
+  }, []);
+
+  const setNote = useCallback((value: string) => {
+    if (isDismissingRef.current) return;
+    setNoteState(value);
   }, []);
 
   const snooze = useCallback(async () => {
@@ -48,12 +58,14 @@ export function useAlarmPopup(
     const checkedItems = payload.todos.filter((todo) =>
       checkedIds.includes(todo.id),
     );
+    const trimmedNote = note.trim();
     try {
       await dismissAlarmPopup("complete", payload.templateId, {
         scheduledFor: payload.scheduledFor,
         checkedItems,
+        ...(trimmedNote ? { note: trimmedNote } : {}),
       });
-      onDismissed?.("complete", checkedIds);
+      onDismissed?.("complete", checkedIds, trimmedNote || undefined);
     } catch (error) {
       isDismissingRef.current = false;
       setDismissedAction(null);
@@ -61,6 +73,7 @@ export function useAlarmPopup(
     }
   }, [
     checkedIds,
+    note,
     onDismissed,
     payload.scheduledFor,
     payload.templateId,
@@ -69,8 +82,10 @@ export function useAlarmPopup(
 
   return {
     checkedIds,
+    note,
     dismissedAction,
     toggleTodo,
+    setNote,
     snooze,
     complete,
   };

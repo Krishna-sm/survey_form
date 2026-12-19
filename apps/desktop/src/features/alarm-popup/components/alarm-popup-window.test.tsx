@@ -45,7 +45,7 @@ describe("AlarmPopupWindow", () => {
 
     const heading = screen.getByRole("heading", { name: "10:45 AM" });
     expect(heading).toHaveClass("whitespace-nowrap");
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Note" })).toBeInTheDocument();
 
     const penCheckbox = screen.getByRole("checkbox", { name: "Pen" });
     await user.click(penCheckbox);
@@ -57,21 +57,38 @@ describe("AlarmPopupWindow", () => {
     expect(onDismissed).toHaveBeenCalledWith("snooze", ["t2"]);
   });
 
-  it("completes alarm popup via Complete slider keyboard activation", async () => {
+  it("completes alarm popup via Complete slider keyboard activation with note", async () => {
     const user = userEvent.setup();
     const onDismissed = vi.fn();
 
     render(<AlarmPopupWindow payload={PAYLOAD} onDismissed={onDismissed} />);
 
     await user.click(screen.getByRole("checkbox", { name: "Pen" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Note" }),
+      "Brought backup charger",
+    );
 
     const sliderHandle = screen.getByRole("button", { name: "Complete" });
     sliderHandle.focus();
     await user.keyboard("{Enter}");
-    expect(onDismissed).toHaveBeenCalledWith("complete", ["t2"]);
+    expect(mockedDismissAlarmPopup).toHaveBeenCalledWith(
+      "complete",
+      "tpl-meeting-11am",
+      {
+        scheduledFor: "2026-12-19T10:45",
+        checkedItems: [{ id: "t2", label: "Pen" }],
+        note: "Brought backup charger",
+      },
+    );
+    expect(onDismissed).toHaveBeenCalledWith(
+      "complete",
+      ["t2"],
+      "Brought backup charger",
+    );
   });
 
-  it("disables Snooze and Complete controls while dismissal is in flight", async () => {
+  it("disables Snooze, Note, and Complete controls while dismissal is in flight", async () => {
     const deferred = createDeferred<void>();
     mockedDismissAlarmPopup.mockReturnValueOnce(deferred.promise);
     const user = userEvent.setup();
@@ -80,11 +97,13 @@ describe("AlarmPopupWindow", () => {
     render(<AlarmPopupWindow payload={PAYLOAD} onDismissed={onDismissed} />);
 
     const snoozeButton = screen.getByRole("button", { name: "Snooze 10 Min" });
+    const noteInput = screen.getByRole("textbox", { name: "Note" });
     const sliderHandle = screen.getByRole("button", { name: "Complete" });
 
     await user.click(snoozeButton);
 
     expect(snoozeButton).toBeDisabled();
+    expect(noteInput).toBeDisabled();
     expect(sliderHandle).toBeDisabled();
 
     await user.click(snoozeButton);
@@ -113,5 +132,6 @@ describe("AlarmPopupWindow", () => {
     expect(
       screen.getByRole("img", { name: "No checklist items illustration" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Note" })).toBeInTheDocument();
   });
 });

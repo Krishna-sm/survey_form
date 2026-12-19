@@ -285,6 +285,7 @@ mod tests {
                 scheduled_for: "2026-12-18T10:45".to_string(),
                 checked_items: vec![],
                 status: None,
+                note: None,
             },
         )
         .expect("complete");

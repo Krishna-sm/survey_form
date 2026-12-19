@@ -15,7 +15,11 @@ import { EmptyPopupTodosState } from "./empty-popup-todos-state";
 export interface AlarmPopupWindowProps {
   payload: AlarmPopupPayload;
   initialCheckedIds?: string[];
-  onDismissed?: (action: AlarmDismissAction, checkedIds: string[]) => void;
+  onDismissed?: (
+    action: AlarmDismissAction,
+    checkedIds: string[],
+    note?: string,
+  ) => void;
 }
 
 /** Non-dismissible alarm alert popup: closes only via Snooze or >>> Complete. */
@@ -23,9 +27,17 @@ export function AlarmPopupWindow({
   payload,
   onDismissed,
 }: AlarmPopupWindowProps) {
-  const { checkedIds, dismissedAction, toggleTodo, snooze, complete } =
-    useAlarmPopup(payload, onDismissed);
+  const {
+    checkedIds,
+    note,
+    dismissedAction,
+    toggleTodo,
+    setNote,
+    snooze,
+    complete,
+  } = useAlarmPopup(payload, onDismissed);
   const isDismissing = dismissedAction !== null;
+  const noteInputId = "alarm-note-input";
 
   return (
     <main className="flex h-screen flex-col gap-6 bg-surface p-8 text-on-surface">
@@ -53,7 +65,7 @@ export function AlarmPopupWindow({
         <EmptyPopupTodosState />
       ) : (
         <section
-          className="-mx-3 flex flex-1 flex-col items-start gap-3 overflow-y-auto px-3 py-3"
+          className="-mx-3 flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto px-3 py-3"
           aria-label="Alarm checklist"
         >
           {payload.todos.map((todo) => {
@@ -80,7 +92,27 @@ export function AlarmPopupWindow({
         </section>
       )}
 
-      <footer className="w-full pt-2">
+      <section className="flex shrink-0 flex-col gap-2">
+        <Typography
+          as="label"
+          htmlFor={noteInputId}
+          variant="label-lg"
+          tone="muted"
+        >
+          Note
+        </Typography>
+        <textarea
+          id={noteInputId}
+          rows={3}
+          value={note}
+          disabled={isDismissing}
+          placeholder="Add a note..."
+          onChange={(event) => setNote(event.target.value)}
+          className="w-full resize-none rounded-2xl border border-outline-variant bg-surface-container px-3.5 py-2.5 text-sm leading-5 text-on-surface placeholder:text-on-surface-variant/60 transition-colors focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+        />
+      </section>
+
+      <footer className="w-full shrink-0 pt-2">
         <SlideToComplete
           label="Complete"
           disabled={isDismissing}

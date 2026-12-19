@@ -56,12 +56,13 @@ describe("useAlarmPopup", () => {
     expect(onDismissed).toHaveBeenCalledWith("snooze", ["t1"]);
   });
 
-  it("fires complete callback with checked items", async () => {
+  it("fires complete callback with checked items and trimmed note", async () => {
     const onDismissed = vi.fn();
     const { result } = renderHook(() => useAlarmPopup(PAYLOAD, onDismissed));
 
     act(() => {
       result.current.toggleTodo("t2", true);
+      result.current.setNote("  Follow up on slides  ");
     });
 
     await act(async () => {
@@ -72,8 +73,13 @@ describe("useAlarmPopup", () => {
     expect(mockedDismissAlarmPopup).toHaveBeenCalledWith("complete", "tpl-1", {
       scheduledFor: "2026-12-19T10:45",
       checkedItems: [{ id: "t2", label: "Pen" }],
+      note: "Follow up on slides",
     });
-    expect(onDismissed).toHaveBeenCalledWith("complete", ["t2"]);
+    expect(onDismissed).toHaveBeenCalledWith(
+      "complete",
+      ["t2"],
+      "Follow up on slides",
+    );
   });
 
   it("blocks concurrent and repeat dismissal calls while in flight", async () => {
@@ -87,14 +93,16 @@ describe("useAlarmPopup", () => {
       const second = result.current.complete();
       const third = result.current.snooze();
       result.current.toggleTodo("t1", true);
+      result.current.setNote("Blocked while dismissing");
       deferred.resolve();
       await Promise.all([first, second, third]);
     });
 
     expect(mockedDismissAlarmPopup).toHaveBeenCalledTimes(1);
     expect(onDismissed).toHaveBeenCalledTimes(1);
-    expect(onDismissed).toHaveBeenCalledWith("complete", []);
+    expect(onDismissed).toHaveBeenCalledWith("complete", [], undefined);
     expect(result.current.checkedIds).toEqual([]);
+    expect(result.current.note).toBe("");
   });
 
   it("resets dismissing state so the user can retry if dismissal fails", async () => {
