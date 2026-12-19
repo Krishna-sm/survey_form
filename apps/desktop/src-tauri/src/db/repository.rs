@@ -6,15 +6,13 @@ use uuid::Uuid;
 use super::models::{
     AlarmTemplateDto, AlarmTemplateRow, AlarmTodoDto, AlarmTodoInput, AppSettingsDto,
     AppSettingsRow, CreateAlarmTemplateInput, CreateScheduleResponseInput, CreateSnoozeInput,
-    HistoryEntryDto, InstallStateDto, InstallStateRow, NewAlarmTemplateRow, NewScheduleResponseRow,
-    NewSnoozeRow, ScheduleResponseDto, ScheduleResponseRow, SnoozeDto, SnoozeRow,
-    UpdateAlarmTemplateInput, UpdateAlarmTemplateRow, UpdateAppSettingsInput, UpsertAppSettingsRow,
-    UpsertInstallStateRow,
+    HistoryEntryDto, NewAlarmTemplateRow, NewScheduleResponseRow, NewSnoozeRow,
+    ScheduleResponseDto, ScheduleResponseRow, SnoozeDto, SnoozeRow, UpdateAlarmTemplateInput,
+    UpdateAlarmTemplateRow, UpdateAppSettingsInput, UpsertAppSettingsRow,
 };
-use super::schema::{alarm_templates, app_settings, install_state, schedule_response, snooze};
+use super::schema::{alarm_templates, app_settings, schedule_response, snooze};
 
 const DEFAULT_SETTINGS_ID: &str = "default";
-const DEFAULT_INSTALL_STATE_ID: &str = "default";
 
 fn next_id() -> String {
     Uuid::new_v4().to_string()
@@ -448,62 +446,6 @@ pub fn update_app_settings(
     AppSettingsDto::try_from(saved)
 }
 
-/// Fetch singleton installation setup state, seeding `'default'` if absent.
-pub fn get_install_state(conn: &mut SqliteConnection) -> Result<InstallStateDto, String> {
-    let existing = install_state::table
-        .find(DEFAULT_INSTALL_STATE_ID)
-        .select(InstallStateRow::as_select())
-        .first(conn)
-        .optional()
-        .map_err(|err| err.to_string())?;
-
-    if let Some(row) = existing {
-        return Ok(InstallStateDto::from(row));
-    }
-
-    let initial = UpsertInstallStateRow {
-        id: DEFAULT_INSTALL_STATE_ID.to_string(),
-        setup_completed: false,
-        terms_accepted_at: None,
-        install_location: None,
-        updated_at: now_iso(),
-    };
-
-    let inserted = diesel::insert_into(install_state::table)
-        .values(&initial)
-        .returning(InstallStateRow::as_returning())
-        .get_result(conn)
-        .map_err(|err| err.to_string())?;
-
-    Ok(InstallStateDto::from(inserted))
-}
-
-/// Record accepted terms, chosen install location, and mark first-run setup completed.
-pub fn complete_install_state(
-    conn: &mut SqliteConnection,
-    install_location: String,
-) -> Result<InstallStateDto, String> {
-    let now = now_iso();
-    let record = UpsertInstallStateRow {
-        id: DEFAULT_INSTALL_STATE_ID.to_string(),
-        setup_completed: true,
-        terms_accepted_at: Some(now.clone()),
-        install_location: Some(install_location),
-        updated_at: now,
-    };
-
-    let saved = diesel::insert_into(install_state::table)
-        .values(&record)
-        .on_conflict(install_state::id)
-        .do_update()
-        .set(&record)
-        .returning(InstallStateRow::as_returning())
-        .get_result(conn)
-        .map_err(|err| err.to_string())?;
-
-    Ok(InstallStateDto::from(saved))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -728,33 +670,6 @@ mod tests {
                 },
             )
             .is_err()
-        );
-    }
-
-    #[test]
-    fn install_state_defaults_and_completion_persist() {
-        let mut conn = init_in_memory();
-
-        let initial = get_install_state(&mut conn).expect("initial install state");
-        assert!(!initial.setup_completed);
-        assert!(initial.terms_accepted_at.is_none());
-        assert!(initial.install_location.is_none());
-
-        let completed =
-            complete_install_state(&mut conn, "/Applications/Daily Survey.app".to_string())
-                .expect("complete install");
-        assert!(completed.setup_completed);
-        assert!(completed.terms_accepted_at.is_some());
-        assert_eq!(
-            completed.install_location.as_deref(),
-            Some("/Applications/Daily Survey.app")
-        );
-
-        let reloaded = get_install_state(&mut conn).expect("reload install state");
-        assert!(reloaded.setup_completed);
-        assert_eq!(
-            reloaded.install_location.as_deref(),
-            Some("/Applications/Daily Survey.app")
         );
     }
 }
