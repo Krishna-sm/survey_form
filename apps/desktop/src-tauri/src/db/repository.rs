@@ -849,6 +849,9 @@ mod tests {
             "INSERT INTO schedule_response (id, template_id, scheduled_for, checked_items_json, status, completed_at)
              VALUES ('resp-fail', 'tpl-1', '2026-12-18T09:30', '[]', 'completed', '2026-12-18T09:40:00Z');",
         );
-        assert!(raw_dup.is_err(), "unique index should reject duplicate slot");
+        assert!(
+            raw_dup.is_err(),
+            "unique index should reject duplicate slot"
+        );
     }
 }

@@ -19,7 +19,7 @@ test.describe("Alarm Popup Window (Storybook Web)", () => {
     await expect(
       page.getByRole("button", { name: "Snooze 10 Min" }),
     ).toBeVisible();
-    await expect(page.getByRole("textbox")).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Note" })).toBeVisible();
 
     const pitchCheckbox = page.getByRole("checkbox", { name: "Pitch" });
     const sectionBox = await page
@@ -59,5 +59,6 @@ test.describe("Alarm Popup Window (Storybook Web)", () => {
     await expect(
       page.getByRole("img", { name: "No checklist items illustration" }),
     ).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Note" })).toBeVisible();
   });
 });
