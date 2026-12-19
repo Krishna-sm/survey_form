@@ -17,6 +17,7 @@ const MOCK_ENTRIES: HistoryEntry[] = [
     ],
     status: "completed",
     completedAt: "2026-12-18T10:46:00",
+    note: "Brought backup charger\nReady to present",
   },
   {
     id: "resp-2",
@@ -55,12 +56,17 @@ describe("HistoryWindow", () => {
     expect(firstTrigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Pitch")).toBeVisible();
     expect(screen.getByText("Notepad")).toBeVisible();
+    expect(screen.getByText("Note")).toBeVisible();
+    expect(screen.getByText(/Brought backup charger/)).toHaveClass(
+      "whitespace-pre-wrap",
+    );
 
     // Expanding second entry collapses the first (only one open at a time).
     await user.click(secondTrigger);
     expect(firstTrigger).toHaveAttribute("aria-expanded", "false");
     expect(secondTrigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Headset")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Note" })).toBeNull();
 
     // Strictly read-only: no checkboxes or text inputs inside history entries.
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);

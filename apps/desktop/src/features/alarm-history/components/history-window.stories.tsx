@@ -21,6 +21,7 @@ const STORY_ENTRIES: HistoryEntry[] = [
     ],
     status: "completed",
     completedAt: "2026-12-18T10:47:00",
+    note: "Brought backup charger\nDeck updated before the call.",
   },
   {
     id: "resp-2",

@@ -121,6 +121,7 @@ export function HistoryWindow({ initialEntries }: HistoryWindowProps) {
                         entry.checklistItems.length > 0
                           ? entry.checklistItems
                           : entry.checkedItems;
+                      const noteText = entry.note?.trim() ?? "";
 
                       return (
                         <Card.Root key={entry.id} variant="outlined">
@@ -196,6 +197,24 @@ export function HistoryWindow({ initialEntries }: HistoryWindowProps) {
                                     No checklist items
                                   </Typography>
                                 )}
+
+                                {noteText ? (
+                                  <div className="mt-4 space-y-1 border-t border-outline-variant/60 pt-3">
+                                    <Typography
+                                      as="h3"
+                                      variant="label-md"
+                                      tone="muted"
+                                    >
+                                      Note
+                                    </Typography>
+                                    <Typography
+                                      variant="body-md"
+                                      className="whitespace-pre-wrap wrap-break-word"
+                                    >
+                                      {noteText}
+                                    </Typography>
+                                  </div>
+                                ) : null}
                               </div>
                             </Accordion.Panel>
                           </Accordion.Item>

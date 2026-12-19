@@ -49,6 +49,7 @@ export async function fetchAlarmPopupPayload(
 export interface DismissAlarmPopupOptions {
   scheduledFor?: string;
   checkedItems?: AlarmTodo[];
+  note?: string;
 }
 
 export async function dismissAlarmPopup(
@@ -57,10 +58,12 @@ export async function dismissAlarmPopup(
   options?: DismissAlarmPopupOptions,
 ): Promise<void> {
   if (!isTauriRuntime()) return;
+  const trimmedNote = options?.note?.trim();
   await invoke("dismiss_alarm_popup", {
     action,
     templateId,
     scheduledFor: options?.scheduledFor ?? null,
     checkedItems: options?.checkedItems ?? [],
+    note: trimmedNote ? trimmedNote : null,
   });
 }

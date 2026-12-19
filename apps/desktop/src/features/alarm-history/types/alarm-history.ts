@@ -11,6 +11,7 @@ export interface HistoryEntry {
   checklistItems: AlarmTodo[];
   status: string;
   completedAt: string;
+  note?: string | null;
 }
 
 export interface HistoryDateGroup {

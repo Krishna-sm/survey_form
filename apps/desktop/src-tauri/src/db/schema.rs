@@ -19,6 +19,7 @@ diesel::table! {
         checked_items_json -> Text,
         status -> Text,
         completed_at -> Text,
+        note -> Nullable<Text>,
     }
 }
 

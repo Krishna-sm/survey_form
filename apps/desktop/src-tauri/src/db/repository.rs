@@ -146,6 +146,17 @@ pub fn delete_alarm_template(
     Ok(deleted > 0)
 }
 
+fn normalize_note(note: Option<String>) -> Option<String> {
+    note.and_then(|value| {
+        let trimmed = value.trim();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed.to_string())
+        }
+    })
+}
+
 /// Record a schedule response row with a Rust-generated UUID.
 pub fn create_schedule_response(
     conn: &mut SqliteConnection,
@@ -159,6 +170,7 @@ pub fn create_schedule_response(
             .map_err(|e| e.to_string())?,
         status: input.status.unwrap_or_else(|| "completed".to_string()),
         completed_at: now_iso(),
+        note: normalize_note(input.note),
     };
 
     let inserted = diesel::insert_into(schedule_response::table)
@@ -246,6 +258,7 @@ pub fn list_history_entries(
                 checklist_items,
                 status: resp.status,
                 completed_at: resp.completed_at,
+                note: resp.note,
             })
         })
         .collect()
@@ -595,11 +608,16 @@ mod tests {
                     label: "Pen".to_string(),
                 }],
                 status: None,
+                note: Some("  Brought backup charger\nReady to present  ".to_string()),
             },
         )
         .expect("create response");
         assert!(Uuid::parse_str(&response.id).is_ok());
         assert_eq!(response.status, "completed");
+        assert_eq!(
+            response.note.as_deref(),
+            Some("Brought backup charger\nReady to present")
+        );
         assert!(
             has_schedule_response(&mut conn, &template.id, "2026-12-18T09:30")
                 .expect("has response")
@@ -618,6 +636,10 @@ mod tests {
         assert_eq!(history.len(), 1);
         assert_eq!(history[0].alarm_time, "09:30");
         assert_eq!(history[0].checked_items[0].label, "Pen");
+        assert_eq!(
+            history[0].note.as_deref(),
+            Some("Brought backup charger\nReady to present")
+        );
 
         // Deleting parent template cascades to child schedule_response and snooze rows.
         assert!(delete_alarm_template(&mut conn, &template.id).expect("cascade delete"));
@@ -714,6 +736,7 @@ mod tests {
                     label: "Pen".to_string(),
                 }],
                 status: None,
+                note: None,
             },
         )
         .expect("first response");
@@ -728,6 +751,7 @@ mod tests {
                     label: "Laptop".to_string(),
                 }],
                 status: None,
+                note: Some("Ignored duplicate note".to_string()),
             },
         )
         .expect("duplicate response should be idempotent");
@@ -755,10 +779,12 @@ mod tests {
                 scheduled_for: "2026-12-19T09:30".to_string(),
                 checked_items: vec![],
                 status: None,
+                note: Some("   \n  ".to_string()),
             },
         )
         .expect("next day response");
         assert_ne!(next_day.id, first.id);
+        assert_eq!(next_day.note, None);
         assert_eq!(
             list_schedule_responses(&mut conn, Some(&template.id))
                 .expect("list responses after next day")
@@ -807,9 +833,14 @@ mod tests {
             "../../migrations/20261219000002_unique_schedule_response_slot/up.sql"
         ))
         .expect("apply unique migration");
+        conn.batch_execute(include_str!(
+            "../../migrations/20261219000003_add_schedule_response_note/up.sql"
+        ))
+        .expect("apply note column migration");
 
         let remaining = list_schedule_responses(&mut conn, Some("tpl-1")).expect("list remaining");
         assert_eq!(remaining.len(), 2);
+        assert!(remaining.iter().all(|r| r.note.is_none()));
         let ids: Vec<&str> = remaining.iter().map(|r| r.id.as_str()).collect();
         assert!(ids.contains(&"resp-early"));
         assert!(ids.contains(&"resp-next"));
