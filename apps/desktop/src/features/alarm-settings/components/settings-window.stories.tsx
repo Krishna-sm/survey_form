@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { makeUpdaterState } from "../../app-updater/updater-fixtures";
 import { SettingsWindow } from "./settings-window";
 
 const meta: Meta<typeof SettingsWindow> = {
@@ -42,6 +43,23 @@ export const DarkWithDefaults: Story = {
           { id: "note-2", label: "Headset" },
         ],
       }}
+    />
+  ),
+};
+
+export const WithUpdateReady: Story = {
+  render: () => (
+    <SettingsWindow
+      initialSettings={{
+        theme: "light",
+        notificationsEnabled: true,
+        defaultSnoozeMinutes: 5,
+        defaultNotes: [],
+      }}
+      updater={makeUpdaterState({
+        status: "ready",
+        availableVersion: "0.1.2",
+      })}
     />
   ),
 };
