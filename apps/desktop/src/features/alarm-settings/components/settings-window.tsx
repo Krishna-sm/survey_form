@@ -8,6 +8,7 @@ import {
   Tabs,
   Typography,
 } from "@survey-form/ui";
+import { Activity } from "react";
 import { ChecklistInputList } from "../../../components/checklist-input-list";
 import { PageLayout } from "../../../components/page-layout";
 import { APP_VERSION } from "../../../utils/app-metadata";
@@ -77,6 +78,15 @@ export function SettingsWindow({
       <PageLayout.Header>
         <PageLayout.Title>Settings</PageLayout.Title>
       </PageLayout.Header>
+
+      <Activity mode={internal.error ? "visible" : "hidden"}>
+        <div
+          role="alert"
+          className="mb-4 rounded-2xl bg-error-container px-4 py-2.5 text-sm text-on-error-container"
+        >
+          {internal.error}
+        </div>
+      </Activity>
 
       {isLoading ? (
         <LoadingState ariaLabel="Loading settings" label="Loading settings" />

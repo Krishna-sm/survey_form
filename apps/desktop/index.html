@@ -5,6 +5,19 @@
     <link rel="icon" type="image/png" href="/app-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Daily Survey</title>
+    <script>
+      try {
+        var mode =
+          localStorage.getItem("daily-survey.theme-mode.v1") || "system";
+        var dark =
+          mode === "dark" ||
+          (mode === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.setAttribute("data-theme", dark ? "dark" : "light");
+        root.classList.toggle("dark", dark);
+      } catch {}
+    </script>
   </head>
 
   <body>
