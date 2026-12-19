@@ -44,23 +44,12 @@ diesel::table! {
     }
 }
 
-diesel::table! {
-    install_state (id) {
-        id -> Text,
-        setup_completed -> Bool,
-        terms_accepted_at -> Nullable<Text>,
-        install_location -> Nullable<Text>,
-        updated_at -> Text,
-    }
-}
-
 diesel::joinable!(schedule_response -> alarm_templates (template_id));
 diesel::joinable!(snooze -> alarm_templates (template_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
     alarm_templates,
     app_settings,
-    install_state,
     schedule_response,
     snooze,
 );

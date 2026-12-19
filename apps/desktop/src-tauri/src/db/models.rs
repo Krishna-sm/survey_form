@@ -1,7 +1,7 @@
 use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use super::schema::{alarm_templates, app_settings, install_state, schedule_response, snooze};
+use super::schema::{alarm_templates, app_settings, schedule_response, snooze};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -279,47 +279,6 @@ impl TryFrom<AppSettingsRow> for AppSettingsDto {
             default_notes,
             updated_at: row.updated_at,
         })
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct InstallStateDto {
-    pub setup_completed: bool,
-    pub terms_accepted_at: Option<String>,
-    pub install_location: Option<String>,
-    pub updated_at: String,
-}
-
-#[derive(Debug, Queryable, Selectable)]
-#[diesel(table_name = install_state)]
-#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
-pub struct InstallStateRow {
-    pub setup_completed: bool,
-    pub terms_accepted_at: Option<String>,
-    pub install_location: Option<String>,
-    pub updated_at: String,
-}
-
-#[derive(Debug, Insertable, AsChangeset)]
-#[diesel(table_name = install_state)]
-#[diesel(treat_none_as_null = true)]
-pub struct UpsertInstallStateRow {
-    pub id: String,
-    pub setup_completed: bool,
-    pub terms_accepted_at: Option<String>,
-    pub install_location: Option<String>,
-    pub updated_at: String,
-}
-
-impl From<InstallStateRow> for InstallStateDto {
-    fn from(row: InstallStateRow) -> Self {
-        Self {
-            setup_completed: row.setup_completed,
-            terms_accepted_at: row.terms_accepted_at,
-            install_location: row.install_location,
-            updated_at: row.updated_at,
-        }
     }
 }
 
