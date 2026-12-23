@@ -5,15 +5,21 @@ import {
   formatAlarmSchedule,
   formatDate,
   formatDateInput,
+  formatDayBadge,
   formatIsoTimestamp,
   formatTimeParts,
   getCalendarMonthDays,
   getCurrentTime,
   getMonthAnchorIso,
+  getMonthDays,
+  getTodayDateIso,
+  isTodayDateIso,
   normalizeWeekdays,
   parseDate,
+  parseIsoDateTime,
   parseTimeParts,
   shiftMonthIso,
+  toUtcIsoString,
 } from "./date";
 
 describe("packages/lib/date", () => {
@@ -116,5 +122,37 @@ describe("packages/lib/date", () => {
     expect(
       formatIsoTimestamp("2026-12-18", DATE_PATTERNS.DISPLAY_WEEKDAY_DATE),
     ).toBe("Friday, Dec 18, 2026");
+  });
+
+  it("provides ISO-8601 date and RFC-3339 UTC timestamp helpers", () => {
+    const ref = new Date("2026-12-23T08:30:00.000Z");
+    expect(getTodayDateIso(ref)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(toUtcIsoString(ref)).toBe("2026-12-23T08:30:00.000Z");
+
+    const parsed = parseIsoDateTime("2026-12-23T08:30:00Z");
+    expect(parsed).not.toBeNull();
+    expect(parsed?.toISOString()).toBe("2026-12-23T08:30:00.000Z");
+    expect(parseIsoDateTime("not-a-timestamp")).toBeNull();
+    expect(parseIsoDateTime("   ")).toBeNull();
+
+    const todayLocal = getTodayDateIso(ref);
+    expect(isTodayDateIso(todayLocal, ref)).toBe(true);
+    expect(isTodayDateIso("1999-01-01", ref)).toBe(false);
+    expect(isTodayDateIso("invalid", ref)).toBe(false);
+
+    expect(formatDayBadge(todayLocal, ref)).toMatch(
+      /^Today · [A-Z][a-z]{2} \d{1,2}$/,
+    );
+    expect(formatDayBadge("2026-12-22", new Date(2026, 11, 23, 12, 0))).toBe(
+      "Dec 22, 2026",
+    );
+    expect(formatDayBadge("bad-date", ref)).toBe("bad-date");
+
+    const monthDays = getMonthDays("2026-12-01");
+    expect(monthDays).toHaveLength(31);
+    expect(monthDays[0]?.iso).toBe("2026-12-01");
+    expect(monthDays[30]?.iso).toBe("2026-12-31");
+    expect(monthDays[0]?.weekdayShort).toBe("Tue");
+    expect(monthDays[0]?.weekdayLetter).toBe("T");
   });
 });

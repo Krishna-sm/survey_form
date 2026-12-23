@@ -1,0 +1,30 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as DailyLogsStories from "./daily-logs-window.stories";
+
+<Meta of={DailyLogsStories} />
+
+# Daily Logs View
+
+Minimal side-by-side daily log workspace with a horizontal scrollable calendar strip, compact empty state inside the logs section, borderless summary wrapper, and debounced keyup auto-save backed by `DATE` and `TIMESTAMPTZ` persistence.
+
+<Canvas
+  of={DailyLogsStories.Populated}
+  story={{ inline: false, height: "540px" }}
+/>
+
+## Empty State
+
+<Canvas
+  of={DailyLogsStories.Empty}
+  story={{ inline: false, height: "520px" }}
+/>
+
+## Props
+
+| Prop              | Type               | Default     | Description                                                   |
+| ----------------- | ------------------ | ----------- | ------------------------------------------------------------- |
+| `logDate`         | `string`           | today (ISO) | ISO-8601 calendar date (`yyyy-MM-dd`) displayed by the editor |
+| `initialLog`      | `DailyLog \| null` | `undefined` | Optional seeded log used by Storybook stories and unit tests  |
+| `autoSaveDelayMs` | `number`           | `350`       | Debounce delay in milliseconds after summary `keyup`          |
+
+<ArgTypes of={DailyLogsStories} />

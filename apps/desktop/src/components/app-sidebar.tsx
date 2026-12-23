@@ -8,7 +8,7 @@ import {
 import { Activity, useState } from "react";
 import appIconUrl from "../assets/app-icon.png";
 
-export type AppSection = "alarms" | "history" | "settings";
+export type AppSection = "alarms" | "logs" | "history" | "settings";
 
 interface NavItem {
   id: AppSection;
@@ -19,6 +19,7 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { id: "alarms", label: "Alarms", icon: "alarm" },
+  { id: "logs", label: "Daily Logs", icon: "notebook" },
   { id: "history", label: "History", icon: "history" },
   { id: "settings", label: "Settings", icon: "settings", bottom: true },
 ];

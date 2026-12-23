@@ -45,12 +45,23 @@ diesel::table! {
     }
 }
 
+diesel::table! {
+    daily_logs (log_date) {
+        log_date -> Date,
+        items_json -> Text,
+        summary -> Text,
+        created_at -> TimestamptzSqlite,
+        updated_at -> TimestamptzSqlite,
+    }
+}
+
 diesel::joinable!(schedule_response -> alarm_templates (template_id));
 diesel::joinable!(snooze -> alarm_templates (template_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
     alarm_templates,
     app_settings,
+    daily_logs,
     schedule_response,
     snooze,
 );

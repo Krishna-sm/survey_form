@@ -22,6 +22,7 @@ describe("AppSidebar", () => {
 
     expect(screen.getByText("Daily Survey")).not.toBeVisible();
     expect(screen.getByText("Alarms")).not.toBeVisible();
+    expect(screen.getByText("Daily Logs")).not.toBeVisible();
     expect(screen.getByText("History")).not.toBeVisible();
 
     const collapsedHistory = screen.getByRole("button", { name: "History" });
@@ -36,8 +37,12 @@ describe("AppSidebar", () => {
     await user.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(screen.getByText("Daily Survey")).toBeInTheDocument();
     expect(screen.getByText("Alarms")).toBeInTheDocument();
+    expect(screen.getByText("Daily Logs")).toBeInTheDocument();
     expect(screen.getByText("History")).toBeInTheDocument();
     expect(screen.getByText("Settings")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Daily Logs" }));
+    expect(onSelectSection).toHaveBeenCalledWith("logs");
 
     await user.click(screen.getByRole("button", { name: "Settings" }));
     expect(onSelectSection).toHaveBeenCalledWith("settings");

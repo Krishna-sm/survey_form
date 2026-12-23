@@ -723,6 +723,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ac315e5813dd853251e69c1606af087992f6018c73a9e9d19d3b75ff676d35e"
 dependencies = [
  "bitflags",
+ "chrono",
  "diesel_derives",
  "downcast-rs",
  "jiff",
