@@ -8,6 +8,7 @@ import { useAlarmSettings } from "./features/alarm-settings/hooks/use-alarm-sett
 import { TemplatesWindow } from "./features/alarm-templates/components/templates-window";
 import { UpdateBanner } from "./features/app-updater/components/update-banner";
 import { useAppUpdater } from "./features/app-updater/hooks/use-app-updater";
+import { DailyLogsWindow } from "./features/daily-logs/components/daily-logs-window";
 
 /** Pure application shell: keeps visited sections mounted via React Activity to avoid navigation flicker. */
 function App() {
@@ -64,6 +65,12 @@ function App() {
             defaultNotes={settings.defaultNotes}
           />
         </Activity>
+
+        {visitedSections.has("logs") ? (
+          <Activity mode={section === "logs" ? "visible" : "hidden"}>
+            <DailyLogsWindow />
+          </Activity>
+        ) : null}
 
         {visitedSections.has("history") ? (
           <Activity mode={section === "history" ? "visible" : "hidden"}>

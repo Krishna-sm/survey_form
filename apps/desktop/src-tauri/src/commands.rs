@@ -1,7 +1,8 @@
-use chrono::{Datelike, Local};
+use chrono::{Datelike, Local, NaiveDate};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::db::DbState;
+use crate::db::daily_logs::{self, DailyLogDto, UpsertDailyLogInput};
 use crate::db::models::{
     AlarmTemplateDto, AppSettingsDto, CreateAlarmTemplateInput, CreateScheduleResponseInput,
     CreateSnoozeInput, HistoryEntryDto, ScheduleResponseDto, SnoozeDto, TodayAlarmStatusDto,
@@ -162,4 +163,20 @@ pub fn update_app_settings(
     let saved = with_conn(&state, |conn| repository::update_app_settings(conn, input))?;
     let _ = app.emit("app-settings-changed", &saved);
     Ok(saved)
+}
+
+#[tauri::command]
+pub fn get_daily_log(
+    state: State<'_, DbState>,
+    log_date: NaiveDate,
+) -> Result<Option<DailyLogDto>, String> {
+    with_conn(&state, |conn| daily_logs::get_daily_log(conn, log_date))
+}
+
+#[tauri::command]
+pub fn upsert_daily_log(
+    state: State<'_, DbState>,
+    input: UpsertDailyLogInput,
+) -> Result<DailyLogDto, String> {
+    with_conn(&state, |conn| daily_logs::upsert_daily_log(conn, input))
 }

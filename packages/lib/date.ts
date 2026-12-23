@@ -23,6 +23,7 @@ export const DATE_PATTERNS = {
   TIME_12H: "hh:mm a",
   DATE_ISO: "yyyy-MM-dd",
   DATETIME_ISO: "yyyy-MM-dd'T'HH:mm:ss",
+  DISPLAY_MONTH_DAY: "MMM d",
   DISPLAY_DATE: "MMM d, yyyy",
   DISPLAY_MONTH_YEAR: "MMMM yyyy",
   DISPLAY_WEEKDAY_DATE: "EEEE, MMM d, yyyy",
@@ -225,12 +226,78 @@ export function getCalendarMonthDays(
   }));
 }
 
+export interface HorizontalCalendarDay {
+  iso: string;
+  dayNumber: number;
+  weekdayShort: string;
+  weekdayLetter: string;
+  isToday: boolean;
+}
+
+/** Build the ordered days for a single calendar month suitable for a horizontal date strip. */
+export function getMonthDays(monthAnchorIso: string): HorizontalCalendarDay[] {
+  const anchor =
+    parseDate(monthAnchorIso, DATE_PATTERNS.DATE_ISO) ??
+    startOfMonth(new Date());
+  const monthStart = startOfMonth(anchor);
+  const monthEnd = endOfMonth(monthStart);
+  const today = startOfDay(new Date());
+
+  return eachDayOfInterval({ start: monthStart, end: monthEnd }).map((day) => {
+    const weekdayShort = format(day, "EEE");
+    return {
+      iso: format(day, DATE_PATTERNS.DATE_ISO),
+      dayNumber: day.getDate(),
+      weekdayShort,
+      weekdayLetter: weekdayShort.slice(0, 1),
+      isToday: isSameDay(day, today),
+    };
+  });
+}
+
 function parseTimestamp(input: string): Date | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
   const parsed = parseISO(trimmed);
   if (isValid(parsed)) return parsed;
   return parseDate(trimmed, DATE_PATTERNS.DATE_ISO);
+}
+
+/** Return the local calendar date as a standard ISO-8601 string ("yyyy-MM-dd"). */
+export function getTodayDateIso(referenceDate: Date = new Date()): string {
+  return format(startOfDay(referenceDate), DATE_PATTERNS.DATE_ISO);
+}
+
+/** Serialize a Date instant as a standard RFC-3339 / ISO-8601 UTC timestamp string. */
+export function toUtcIsoString(date: Date = new Date()): string {
+  return date.toISOString();
+}
+
+/** Parse any standard ISO-8601 / RFC-3339 date or datetime string into a Date, or null if invalid. */
+export function parseIsoDateTime(input: string): Date | null {
+  return parseTimestamp(input);
+}
+
+/** Return true when the given ISO-8601 date ("yyyy-MM-dd") falls on the reference day (defaults to today). */
+export function isTodayDateIso(
+  dateIso: string,
+  referenceDate: Date = new Date(),
+): boolean {
+  const parsed = parseDate(dateIso, DATE_PATTERNS.DATE_ISO, referenceDate);
+  return parsed ? isSameDay(parsed, referenceDate) : false;
+}
+
+/** Format an ISO-8601 date as a compact day badge (e.g. "Today · Dec 23" or "Dec 22, 2026"). */
+export function formatDayBadge(
+  dateIso: string,
+  referenceDate: Date = new Date(),
+): string {
+  const parsed = parseDate(dateIso, DATE_PATTERNS.DATE_ISO, referenceDate);
+  if (!parsed) return dateIso;
+  if (isSameDay(parsed, referenceDate)) {
+    return `Today · ${format(parsed, DATE_PATTERNS.DISPLAY_MONTH_DAY)}`;
+  }
+  return format(parsed, DATE_PATTERNS.DISPLAY_DATE);
 }
 
 /** Extract local ISO date ("yyyy-MM-dd") from any ISO date or timestamp string. */

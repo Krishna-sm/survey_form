@@ -398,7 +398,9 @@ pub fn run() {
             commands::list_snoozes,
             commands::resolve_snooze,
             commands::get_app_settings,
-            commands::update_app_settings
+            commands::update_app_settings,
+            commands::get_daily_log,
+            commands::upsert_daily_log
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

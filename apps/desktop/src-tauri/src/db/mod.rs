@@ -1,3 +1,4 @@
+pub mod daily_logs;
 pub mod models;
 pub mod repository;
 pub mod schema;
